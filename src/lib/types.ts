@@ -22,6 +22,35 @@ export interface Ride {
   host: { full_name: string | null; class_year: number | null } | null;
 }
 
+export interface Person {
+  full_name: string | null;
+  class_year: number | null;
+  email?: string | null;
+}
+
+export type MemberStatus = "pending" | "accepted" | "declined" | "left";
+
+/** A request to join a ride (ride_members row). */
+export interface RideMember {
+  id: string;
+  ride_id: string;
+  user_id: string;
+  seats: number;
+  status: MemberStatus;
+  note: string | null;
+  created_at: string;
+  user: Person | null;
+}
+
+export interface RideComment {
+  id: string;
+  ride_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: Person | null;
+}
+
 export interface FeedFilters {
   kind: RideKind | "all";
   category: RideCategory | "all";

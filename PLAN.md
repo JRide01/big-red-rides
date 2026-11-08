@@ -51,24 +51,24 @@ Key decisions:
 ### Week 1: Foundations and login
 - [x] Scaffold Next.js + Tailwind + Supabase client *(done)*
 - [x] Feed screen with filters on sample data *(done)*
-- [ ] Create a Supabase project and run `0001_init.sql` in the SQL editor
-- [ ] Put keys in `.env.local`, so the Feed reads real (empty) data
+- [x] Create a Supabase project and run `0001_init.sql` (and `0002_joining.sql`) in the SQL editor *(done)*
+- [x] Put keys in `.env.local`, so the Feed reads real (empty) data *(done)*
 - [x] Login page: enter email → check it ends in `@denison.edu` → send a 6-digit code → verify *(done)*
 - [x] Middleware that sends signed-out users to `/login` *(done)*
 - [x] Profile setup screen after first login (name, class year) *(done)*
-- [ ] Set up Supabase Auth (see "Connecting Supabase" below)
-- [ ] Deploy to Vercel and set the Supabase auth redirect URL to it
+- [x] Set up Supabase Auth (see "Connecting Supabase" below) *(done: Gmail SMTP, 6-digit codes)*
+- [x] Deploy to Vercel and set the Supabase auth redirect URL to it *(done: big-red-rides.vercel.app)*
 
 ### Week 2: Posting and ride details
 - [x] "Post a ride" form with three modes (Offer / Request / Split) that change which fields show *(done)*
 - [x] Validation: future date, seats 1–8, price ≥ 0 *(done)*
-- [ ] Ride detail page `/rides/[id]`: full info, host, seats, public comments
+- [x] Ride detail page `/rides/[id]`: full info, host, seats, public comments *(done)*
 - [ ] "My Rides" tab: rides I host and rides I've joined
-- [ ] Edit and cancel your own ride
+- [ ] Edit your own ride *(cancel is done)*
 
 ### Week 3: Matching and group chat
-- [ ] "Request to join" button, which creates a `ride_members` row (pending)
-- [ ] Host sees pending requests and taps Accept or Decline
+- [x] "Request to join" button, which creates a `ride_members` row (pending) *(done)*
+- [x] Host sees pending requests and taps Accept or Decline *(done)*
 - [ ] Private chat page `/rides/[id]/chat`, live with Supabase Realtime
 - [ ] "Chats" tab listing every ride you're in
 - [ ] Email notification when you're accepted (Supabase Edge Function + Resend)

@@ -1,13 +1,14 @@
+import Link from "next/link";
 import { CATEGORY_LABELS, KIND_LABELS, type Ride, type RideKind } from "@/lib/types";
 
 // Left accent bar + label color per post type, from the Denison palette.
-const KIND_STYLES: Record<RideKind, { bar: string; label: string }> = {
+export const KIND_STYLES: Record<RideKind, { bar: string; label: string }> = {
   offer: { bar: "bg-brand", label: "text-brand" },
   request: { bar: "bg-gold", label: "text-[#8a6400]" },
   split: { bar: "bg-slate", label: "text-slate" },
 };
 
-function formatWhen(iso: string, flexibleMins: number) {
+export function formatWhen(iso: string, flexibleMins: number) {
   const d = new Date(iso);
   const day = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   const time = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
@@ -15,7 +16,7 @@ function formatWhen(iso: string, flexibleMins: number) {
   return `${day} · ${time}${flex}`;
 }
 
-function priceLine(ride: Ride) {
+export function priceLine(ride: Ride) {
   if (ride.kind === "offer") {
     if (ride.price_per_seat == null) return null;
     return ride.price_per_seat === 0 ? "Free" : `$${ride.price_per_seat}/seat`;
@@ -28,7 +29,7 @@ function priceLine(ride: Ride) {
   return null;
 }
 
-function seatsLine(ride: Ride) {
+export function seatsLine(ride: Ride) {
   const left = ride.seats - ride.seats_filled;
   if (ride.kind === "request") return `Needs ${ride.seats} seat${ride.seats > 1 ? "s" : ""}`;
   if (left <= 0) return "Full";
@@ -43,7 +44,10 @@ export function RideCard({ ride, isMine = false }: { ride: Ride; isMine?: boolea
   const style = KIND_STYLES[ride.kind];
 
   return (
-    <article className={`relative overflow-hidden rounded-md bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] ${full ? "opacity-60" : ""}`}>
+    <Link
+      href={`/rides/${ride.id}`}
+      className={`relative block overflow-hidden rounded-md bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,0.18)] ${full ? "opacity-60" : ""}`}
+    >
       <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${style.bar}`} />
       <div className="py-4 pl-6 pr-4">
         <div className="flex items-center gap-2 font-[family-name:var(--nf-display)] text-[13px] font-semibold uppercase tracking-[0.12em]">
@@ -70,16 +74,14 @@ export function RideCard({ ride, isMine = false }: { ride: Ride; isMine?: boolea
           {isMine ? (
             <span className="btn shrink-0 bg-gold px-3 py-2 text-[14px] text-ink">Your post</span>
           ) : (
-          <button
-            type="button"
-            disabled={full}
-            className="btn shrink-0 bg-brand px-4 py-2.5 text-[15px] text-white hover:bg-brand-dark disabled:bg-[#bbb]"
-          >
-            {full ? "Full" : `${action} →`}
-          </button>
+            <span
+              className={`btn shrink-0 px-4 py-2.5 text-[15px] text-white ${full ? "bg-[#bbb]" : "bg-brand"}`}
+            >
+              {full ? "Full" : `${action} →`}
+            </span>
           )}
         </div>
       </div>
-    </article>
+    </Link>
   );
 }
