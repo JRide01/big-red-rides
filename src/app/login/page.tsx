@@ -125,28 +125,30 @@ export default function LoginPage() {
                 className={inputClass}
               />
             </label>
-            <PrimaryButton busy={busy}>Email me a sign-in link →</PrimaryButton>
+            <PrimaryButton busy={busy}>Email me a code →</PrimaryButton>
           </form>
         ) : (
           <div className="space-y-5">
             <div>
               <h2 className="display text-[30px] text-brand">Check your email</h2>
               <p className="mt-2">
-                {resent ? "We sent another email" : "We sent an email"} to <strong className="text-ink">{email}</strong>.
-                Tap the link in it <strong className="text-ink">in this same browser</strong> to sign in.
+                {resent ? "We sent a new code" : "We sent a 6-digit code"} to <strong className="text-ink">{email}</strong>.
+                Type it below to sign in.
               </p>
               <p className="mt-2 font-serif text-[15px] italic">
-                It comes from Supabase Auth and may take a minute. Check your spam folder too.
+                It comes from Big Red Rides (ridesbigred@gmail.com) and may take a minute. Check spam too. Codes
+                expire after 15 minutes.
               </p>
             </div>
 
-            <form onSubmit={verifyCode} className="space-y-4 border-t border-line pt-5" noValidate>
+            <form onSubmit={verifyCode} className="space-y-4" noValidate>
               <label className="block">
-                <span className={labelClass}>Got a 6-digit code instead?</span>
+                <span className={labelClass}>6-digit code</span>
                 <input
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
+                  autoFocus
                   maxLength={6}
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
@@ -155,6 +157,9 @@ export default function LoginPage() {
                 />
               </label>
               <PrimaryButton busy={busy}>Sign in →</PrimaryButton>
+              <p className="text-[14px]">
+                Prefer the link? Tapping &ldquo;sign in&rdquo; in the email also works, but only in this same browser.
+              </p>
             </form>
 
             <div className="flex justify-between text-[15px]">
