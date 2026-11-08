@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { cancelRide, setMemberStatus, type RideDetail } from "@/lib/ride-detail";
 import type { MemberStatus, RideMember } from "@/lib/types";
@@ -77,7 +78,13 @@ export function HostPanel({ detail, onChange }: { detail: RideDetail; onChange: 
       {accepted.length > 0 && (
         <div>
           <SectionTitle>{isRequestPost ? "Your driver" : "Who's in"}</SectionTitle>
-          <ul className="mt-2 space-y-1.5">
+          <Link
+            href={`/rides/${ride.id}/chat`}
+            className="btn mt-2 block bg-brand py-3 text-center text-[16px] text-white hover:bg-brand-dark"
+          >
+            Open group chat →
+          </Link>
+          <ul className="mt-3 space-y-1.5">
             {accepted.map((m) => (
               <li key={m.id} className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line pb-1.5">
                 <span>

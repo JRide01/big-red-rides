@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { inputClass, labelClass } from "@/components/ui";
 import { requestToJoin, setMemberStatus, type RideDetail } from "@/lib/ride-detail";
@@ -56,13 +57,18 @@ export function JoinPanel({ detail, onChange }: { detail: RideDetail; onChange: 
           <Notice tone="slate">
             <strong className="text-ink">You&apos;re in!</strong> {hostName} accepted you
             {!isRequestPost && ` for ${mine.seats} seat${mine.seats > 1 ? "s" : ""}`}.
+            <Link
+              href={`/rides/${ride.id}/chat`}
+              className="btn mt-3 block bg-brand py-3 text-center text-[16px] text-white hover:bg-brand-dark"
+            >
+              Open group chat →
+            </Link>
             {ride.host?.email && (
-              <p className="mt-2">
-                Sort out pickup details with them at{" "}
+              <p className="mt-2 text-[14px]">
+                Or email {hostName}:{" "}
                 <a className="font-semibold text-brand-dark underline" href={`mailto:${ride.host.email}`}>
                   {ride.host.email}
                 </a>
-                .
               </p>
             )}
             <div className="mt-3">

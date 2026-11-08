@@ -61,9 +61,14 @@ export function Feed() {
         <div className="flex items-center justify-between">
           <Wordmark />
           {isSupabaseConfigured ? (
-            <button type="button" onClick={signOut} className="btn text-[14px] text-brand-dark">
-              Sign out
-            </button>
+            <div className="flex items-center gap-4">
+              <Link href="/chats" className="btn text-[15px] text-brand">
+                Chats
+              </Link>
+              <button type="button" onClick={signOut} className="btn text-[14px] text-[#777]">
+                Sign out
+              </button>
+            </div>
           ) : (
             <span className="btn bg-gold px-2 py-0.5 text-[12px] text-ink">Sample data</span>
           )}

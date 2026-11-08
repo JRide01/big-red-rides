@@ -69,8 +69,8 @@ Key decisions:
 ### Week 3: Matching and group chat
 - [x] "Request to join" button, which creates a `ride_members` row (pending) *(done)*
 - [x] Host sees pending requests and taps Accept or Decline *(done)*
-- [ ] Private chat page `/rides/[id]/chat`, live with Supabase Realtime
-- [ ] "Chats" tab listing every ride you're in
+- [x] Private chat page `/rides/[id]/chat`, live with Supabase Realtime *(done)*
+- [x] "Chats" tab listing every ride you're in *(done: /chats)*
 - [ ] Email notification when you're accepted (Supabase Edge Function + Resend)
 
 ### Week 4: Polish, safety, launch
