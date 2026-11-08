@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+/* Palette sampled from denison.edu */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #c8102e;       /* Denison red: headlines, primary buttons */
+  --brand-dark: #a50d26;  /* links, pressed states */
+  --brand-deep: #9e1a1d;  /* footer / dark bands */
+  --gold: #eaaa00;        /* accent buttons, highlights */
+  --slate: #004772;       /* secondary accent */
+  --paper: #f0edeb;       /* warm off-white page background */
+  --ink: #262626;         /* headings */
+  --text: #444444;        /* body text */
+  --line: #dcd6d2;        /* hairlines on paper */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-deep: var(--brand-deep);
+  --color-gold: var(--gold);
+  --color-slate: var(--slate);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-text: var(--text);
+  --color-line: var(--line);
+  --font-display: var(--nf-display);
+  --font-sans: var(--nf-body);
+  --font-serif: var(--nf-serif);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--nf-body), system-ui, sans-serif;
+  font-size: 17px;
+}
+
+/* Condensed, uppercase, widely tracked: the denison.edu headline style */
+.display {
+  font-family: var(--nf-display), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 0.95;
+}
+
+/* Rectangular, all-caps buttons like "APPLY NOW →" */
+.btn {
+  font-family: var(--nf-display), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: 3px;
 }
