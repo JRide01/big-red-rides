@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// /api routes check sign-in themselves (with the caller's token), so they
+// answer 401 instead of being redirected to the login page.
+const PUBLIC_PATHS = ["/login", "/auth", "/api"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
