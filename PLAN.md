@@ -99,23 +99,37 @@ Without Supabase keys the app runs in **demo mode**: the Feed shows sample rides
 ### Connecting Supabase
 
 1. Create a free project at supabase.com.
-2. **SQL Editor** → paste and run `supabase/migrations/0001_init.sql`.
-3. **Project Settings → API** → copy the URL and anon key into `.env.local` (start from `.env.example`). Restart `npm run dev`.
-4. **Authentication → Sign In / Providers → Email**: keep Email enabled. You can turn off "Confirm email", since the code itself proves the student owns the address.
-5. **Authentication → Emails → Magic Link** template: add the code so students can type it, for example:
-   ```html
-   <h2>Your Big Red Rides code</h2>
-   <p>Enter this code: <strong>{{ .Token }}</strong></p>
-   <p>Or tap to sign in: <a href="{{ .ConfirmationURL }}">Sign in</a></p>
-   ```
-   Do the same for the **Confirm signup** template (used for a student's first sign-in).
-6. **Authentication → URL Configuration**: set Site URL to `http://localhost:3000` for now, and add `http://localhost:3000/auth/callback` to Redirect URLs. Add your Vercel URL to both when you deploy.
-7. **Before launch:** Supabase's built-in email sender only allows a few emails per hour. Connect a real sender (Resend, Postmark, etc.) under **Authentication → Emails → SMTP Settings**.
+2. **SQL Editor** → run the files in `supabase/migrations/` in order (`0001`, `0002`, `0003`).
+3. **Project Settings → API Keys** → copy the URL and publishable key into `.env.local` (start from `.env.example`). Restart `npm run dev`.
+4. **Authentication → Sign In / Providers**: keep Email enabled. Turn **Confirm email** off if you want new accounts to work immediately (prototype); leave it on to make students click a link once.
+5. **Authentication → URL Configuration**: add `http://localhost:3000/auth/callback` and your Vercel URL + `/auth/callback` to Redirect URLs.
+6. **Email** (only needed for notifications and confirmation links): Authentication → Emails → SMTP Settings, using Gmail (`smtp.gmail.com`, port 587, an app password). On Vercel, set `GMAIL_USER` and `GMAIL_APP_PASSWORD` for the notification emails.
 
-### How login works
+### How login works (prototype)
 
-- `src/app/login/page.tsx`: the student enters an email. If it doesn't end in `@denison.edu` it's rejected right there. Otherwise Supabase emails a 6-digit code, the student types it in, and they're signed in.
-- `src/app/auth/callback/route.ts`: handles tapping the link in the email instead of typing the code.
-- `src/middleware.ts`: every page except `/login` and `/auth/*` requires a signed-in user.
-- `src/app/onboarding/page.tsx`: on a first sign-in, the student picks a name and class year.
-- The database trigger in the migration is the real gatekeeper: even a hand-crafted request with a non-Denison email can't create an account.
+- `src/app/login/page.tsx`: **Sign in** or **Create account** with a Denison email and a password (8+ characters). Non-Denison emails are rejected on screen.
+- The database trigger in `0001_init.sql` is the real gatekeeper: even a hand-crafted request with a non-Denison email can't create an account.
+- `src/app/onboarding/page.tsx`: after creating an account, the student picks a name and class year.
+- `src/app/profile/page.tsx`: edit name/year, set or change password, sign out.
+- `src/middleware.ts`: every page except `/login`, `/auth/*` and `/api/*` requires a signed-in user (the API routes check sign-in themselves).
+
+### Switching to Denison single sign-on (production)
+
+Students already log in to Denison systems with their Denison account + Duo. The production version should use that instead of its own passwords:
+
+1. Denison IT registers Big Red Rides as a SAML application in Denison's identity provider and gives you its metadata URL.
+2. Supabase supports SAML 2.0 SSO (Pro plan): add Denison as an SSO provider with that metadata, restricted to the `denison.edu` domain.
+3. Replace the login form with one button that calls `supabase.auth.signInWithSSO({ domain: "denison.edu" })`. Duo happens on Denison's side.
+4. Everything after sign-in (profiles, rides, security rules) stays the same, because it's keyed to the Supabase user.
+
+## Site structure
+
+| Tab | Path | What it's for |
+|---|---|---|
+| Rides | `/` | Feed of upcoming rides with search and filters. Tap a ride → `/rides/[id]` |
+| My Rides | `/my-rides` | Going (accepted), Hosting (with new-request badges), Requested (pending), Past & closed |
+| ＋ | `/post` | Post an offer, request or Uber split |
+| Chats | `/chats` | Group chats you're in → `/rides/[id]/chat` |
+| Profile | `/profile` | Name, class year, password, sign out |
+
+Ride page `/rides/[id]`: details, Request to join / Offer to drive, host's Accept/Decline, Cancel, public questions, and the link to the group chat.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AppPage } from "@/components/BottomNav";
 import { Comments } from "@/components/ride/Comments";
 import { HostPanel } from "@/components/ride/HostPanel";
 import { JoinPanel } from "@/components/ride/JoinPanel";
@@ -33,7 +34,8 @@ export default function RidePage() {
   useEffect(refresh, [refresh]);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-paper px-5 pb-12 pt-5">
+    <AppPage>
+      <div className="px-5 pt-5">
       <Link href="/" className="btn text-[14px] text-brand-dark">
         ← Back to rides
       </Link>
@@ -47,7 +49,8 @@ export default function RidePage() {
       )}
       {state === "error" && <p className="mt-6 border-l-4 border-brand bg-white p-3 text-brand-dark">{error}</p>}
       {state === "ready" && detail && <RideView detail={detail} onChange={refresh} />}
-    </div>
+      </div>
+    </AppPage>
   );
 }
 

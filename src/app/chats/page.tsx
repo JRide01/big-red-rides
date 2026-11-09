@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AppPage } from "@/components/BottomNav";
 import { formatWhen } from "@/components/feed/RideCard";
 import { timeAgo } from "@/components/ride/shared";
 import { loadMyChats, type ChatListItem } from "@/lib/chat";
@@ -18,11 +19,9 @@ export default function ChatsPage() {
   }, []);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-paper px-5 pb-12 pt-5">
-      <Link href="/" className="btn text-[14px] text-brand-dark">
-        ← Back to rides
-      </Link>
-      <h1 className="display mt-4 text-[44px] text-brand">Chats</h1>
+    <AppPage>
+      <div className="px-5 pt-5">
+      <h1 className="display text-[44px] text-brand">Chats</h1>
       <p className="mt-1 font-serif italic">Group chats for rides you&apos;re hosting or riding in.</p>
 
       {!isSupabaseConfigured && (
@@ -72,6 +71,7 @@ export default function ChatsPage() {
           </li>
         ))}
       </ul>
-    </div>
+      </div>
+    </AppPage>
   );
 }

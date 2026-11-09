@@ -1,0 +1,98 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/** Simple line icons (24×24, currentColor) so the nav needs no icon library. */
+const icons = {
+  rides: (
+    <path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1-3h6l1 3M7 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" />
+  ),
+  mine: <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />,
+  chats: <path d="M4 5h16v11H9l-5 4V5Z" />,
+  profile: (
+    <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0" />
+  ),
+};
+
+function Icon({ d }: { d: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {d}
+    </svg>
+  );
+}
+
+const TABS = [
+  { href: "/", label: "Rides", icon: icons.rides, match: (p: string) => p === "/" || p.startsWith("/rides") },
+  { href: "/my-rides", label: "My Rides", icon: icons.mine, match: (p: string) => p.startsWith("/my-rides") },
+  null, // the Post button sits in the middle
+  { href: "/chats", label: "Chats", icon: icons.chats, match: (p: string) => p.startsWith("/chats") },
+  { href: "/profile", label: "Profile", icon: icons.profile, match: (p: string) => p.startsWith("/profile") },
+];
+
+/** App-style tab bar fixed to the bottom of the screen on every main page. */
+export function BottomNav() {
+  const path = usePathname();
+
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-5 items-end">
+        {TABS.map((tab, i) =>
+          tab ? (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={tab.match(path) ? "page" : undefined}
+                className={`flex flex-col items-center gap-0.5 pb-2 pt-2.5 ${
+                  tab.match(path) ? "text-brand" : "text-[#777] hover:text-ink"
+                }`}
+              >
+                <Icon d={tab.icon} />
+                <span className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.08em]">
+                  {tab.label}
+                </span>
+              </Link>
+            </li>
+          ) : (
+            <li key={`post-${i}`} className="flex justify-center">
+              <Link
+                href="/post"
+                aria-label="Post a ride"
+                aria-current={path.startsWith("/post") ? "page" : undefined}
+                className="-mt-5 mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-[0_4px_12px_rgba(200,16,46,0.4)] hover:bg-brand-dark"
+              >
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+  );
+}
+
+/** Page wrapper: centered phone-width column with room for the tab bar. */
+export function AppPage({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <div className="mx-auto min-h-dvh max-w-md bg-paper pb-28">{children}</div>
+      <BottomNav />
+    </>
+  );
+}

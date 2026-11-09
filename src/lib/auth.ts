@@ -12,11 +12,20 @@ export function friendlyAuthError(message: string) {
   if (m.includes("database error saving new user") || m.includes("denison.edu")) {
     return `Only @${ALLOWED_DOMAIN} email addresses can sign up.`;
   }
+  if (m.includes("invalid login credentials")) {
+    return "Wrong email or password. New here? Use Create account.";
+  }
+  if (m.includes("already registered") || m.includes("already been registered")) {
+    return "There's already an account with that email. Use Sign in instead.";
+  }
+  if (m.includes("email not confirmed")) {
+    return "Confirm your email first: click the link we sent you, then sign in.";
+  }
   if (m.includes("rate limit") || m.includes("security purposes")) {
     return "Too many attempts. Wait a minute, then try again.";
   }
-  if (m.includes("expired") || m.includes("invalid")) {
-    return "That code is wrong or has expired. Check your email or send a new one.";
+  if (m.includes("password") && m.includes("weak")) {
+    return "Pick a stronger password: at least 8 characters, not a common one.";
   }
   return message;
 }

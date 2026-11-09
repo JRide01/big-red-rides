@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppPage } from "@/components/BottomNav";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PrimaryButton, inputClass, labelClass } from "@/components/ui";
@@ -121,11 +121,9 @@ export default function PostRidePage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-paper px-5 pb-10 pt-5">
-      <Link href="/" className="btn text-[14px] text-brand-dark">
-        ← Back to rides
-      </Link>
-      <h1 className="display mt-4 text-[44px] text-brand">Post a ride</h1>
+    <AppPage>
+      <div className="px-5 pt-5">
+      <h1 className="display text-[44px] text-brand">Post a ride</h1>
       <p className="mt-1 font-serif italic">Other Denison students will see this in the feed.</p>
 
       <form onSubmit={submit} className="mt-6 space-y-6" noValidate>
@@ -308,6 +306,7 @@ export default function PostRidePage() {
           {error && <p className="border-l-4 border-brand bg-white p-3 text-brand-dark">{error}</p>}
         </div>
       </form>
-    </div>
+      </div>
+    </AppPage>
   );
 }
