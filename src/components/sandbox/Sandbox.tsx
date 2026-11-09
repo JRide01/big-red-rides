@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { FilterBar } from "@/components/feed/FilterBar";
 import { KIND_STYLES, RideCard, formatWhen, priceLine, seatsLine } from "@/components/feed/RideCard";
 import { Wordmark } from "@/components/Wordmark";
@@ -14,6 +14,19 @@ import { CATEGORY_LABELS, KIND_LABELS, type FeedFilters, type Ride, type RideCat
  */
 
 export type Task = "filter" | "open" | "join" | "post" | "chat";
+
+/** Lets the page drive the sandbox for the automatic "Watch the demo" walkthrough. */
+export interface SandboxHandle {
+  goFeed: () => void;
+  filterCategory: (c: RideCategory | "all") => void;
+  openFirst: (match: (r: Ride) => boolean) => void;
+  join: () => void;
+  openChat: () => void;
+  send: (text: string) => void;
+  openPost: () => void;
+  postSample: () => void;
+  acceptFirst: () => void;
+}
 
 type Screen =
   | { name: "feed" }
@@ -30,7 +43,16 @@ type Message = { from: string; mine?: boolean; host?: boolean; text: string };
 const ME = { full_name: "You", class_year: 2028 };
 const short = (y: number) => `'${String(y).slice(2)}`;
 
-export function Sandbox({ onTask }: { onTask: (t: Task) => void }) {
+export function Sandbox({
+  onTask,
+  ref,
+  caption,
+}: {
+  onTask: (t: Task) => void;
+  ref?: React.Ref<SandboxHandle>;
+  /** Shown as a banner at the top of the screen while the demo plays. */
+  caption?: string | null;
+}) {
   const [rides, setRides] = useState<Ride[]>(SAMPLE_RIDES);
   const [mine, setMine] = useState<string[]>([]);
   const [joins, setJoins] = useState<Record<string, Join>>({});
@@ -43,6 +65,9 @@ export function Sandbox({ onTask }: { onTask: (t: Task) => void }) {
   const timers = useRef<number[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Latest state, for the demo controls (they run outside React's render cycle).
+  const live = useRef({ rides, screen, incoming, filters, visible: [] as Ride[] });
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [screen]);
@@ -71,6 +96,64 @@ export function Sandbox({ onTask }: { onTask: (t: Task) => void }) {
         (!term || r.destination.toLowerCase().includes(term)),
     );
   }, [rides, filters]);
+  live.current = { rides, screen, incoming, filters, visible };
+
+  useImperativeHandle(ref, () => ({
+    goFeed: () => {
+      setFilters({ kind: "all", category: "all", search: "" });
+      go({ name: "feed" });
+    },
+    filterCategory: (c) => {
+      go({ name: "feed" });
+      updateFilters({ ...live.current.filters, category: c });
+    },
+    openFirst: (match) => {
+      const r = live.current.rides.find(match);
+      if (r) openRide(r.id);
+    },
+    join: () => {
+      const s = live.current.screen;
+      if (s.name === "ride") requestToJoin(live.current.rides.find((r) => r.id === s.id)!, 1);
+    },
+    openChat: () => {
+      const s = live.current.screen;
+      if (s.name === "ride") go({ name: "chat", id: s.id });
+    },
+    send: (text) => {
+      const s = live.current.screen;
+      if (s.name === "chat") send(s.id, text);
+    },
+    openPost: () => go({ name: "post" }),
+    postSample: () => {
+      const t = new Date();
+      t.setDate(t.getDate() + 1);
+      t.setHours(8, 0, 0, 0);
+      postRide({
+        id: `mine-${Date.now()}`,
+        host_id: "me",
+        kind: "split",
+        category: "airport",
+        origin: "Denison University",
+        destination: "CMH – John Glenn Airport",
+        depart_at: t.toISOString(),
+        flexible_mins: 30,
+        seats: 3,
+        seats_filled: 0,
+        price_per_seat: null,
+        est_total_cost: 60,
+        notes: "Flight at 11. Booking an UberXL from Slayter.",
+        status: "open",
+        created_at: new Date().toISOString(),
+        host: ME,
+      });
+    },
+    acceptFirst: () => {
+      const s = live.current.screen;
+      if (s.name !== "ride") return;
+      const q = (live.current.incoming[s.id] ?? []).find((x) => x.status === "pending");
+      if (q) decide(s.id, q.id, "accepted");
+    },
+  }));
 
   // ── actions ────────────────────────────────────────────────
   function openRide(id: string) {
@@ -135,7 +218,7 @@ export function Sandbox({ onTask }: { onTask: (t: Task) => void }) {
       [rideId]: (inc[rideId] ?? []).map((q) => (q.id === reqId ? { ...q, status } : q)),
     }));
     if (status === "accepted") {
-      const q = (incoming[rideId] ?? []).find((x) => x.id === reqId)!;
+      const q = (live.current.incoming[rideId] ?? []).find((x) => x.id === reqId)!;
       setRides((rs) =>
         rs.map((r) =>
           r.id === rideId
@@ -291,6 +374,12 @@ export function Sandbox({ onTask }: { onTask: (t: Task) => void }) {
 
   return (
     <div className="relative flex h-full flex-col bg-paper text-text">
+      {caption && (
+        <div role="status" className="z-20 flex items-center gap-2 bg-gold px-4 py-2 text-[14px] font-semibold text-ink">
+          <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-brand" />
+          {caption}
+        </div>
+      )}
       <div ref={scroller} className="flex-1 overflow-y-auto pb-6">
         {content}
       </div>

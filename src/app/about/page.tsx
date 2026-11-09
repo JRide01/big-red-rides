@@ -230,10 +230,13 @@ function SectionTitle({ eyebrow, children, dark = false }: { eyebrow: string; ch
       >
         {eyebrow}
       </p>
-      <h2 className={`display mt-3 max-w-3xl text-[42px] leading-[1.15] tracking-[0.06em] md:text-[58px] ${dark ? "text-white" : "text-ink"}`}>
-        <span className={`underline decoration-[6px] underline-offset-[12px] ${dark ? "decoration-gold" : "decoration-ink"}`}>
-          {children}
-        </span>
+      {/* One solid bar under the whole heading (an underline would cut through wrapped lines). */}
+      <h2
+        className={`display mt-3 w-fit max-w-3xl border-b-[6px] pb-4 text-[42px] leading-[1.02] tracking-[0.06em] md:text-[58px] ${
+          dark ? "border-gold text-white" : "border-ink text-ink"
+        }`}
+      >
+        {children}
       </h2>
     </div>
   );
