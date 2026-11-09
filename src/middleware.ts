@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // answer 401 instead of being redirected to the login page.
 // /about is the public "how it works" page; the others are files phones and
 // link previews fetch without being signed in.
-const PUBLIC_PATHS = ["/login", "/auth", "/api", "/about", "/opengraph-image", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/login", "/auth", "/api", "/about", "/try", "/opengraph-image", "/manifest.webmanifest"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

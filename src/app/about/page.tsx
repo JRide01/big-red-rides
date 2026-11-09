@@ -13,84 +13,134 @@ export const metadata: Metadata = {
 };
 
 /*
- * Public showcase page: explains the idea with real screens filled with sample
- * data, so it can be shown to anyone without an account.
+ * Public showcase page, styled after denison.edu: big condensed red headlines
+ * on warm off-white, underlined section titles, generous readable body text,
+ * hairline rules instead of floating cards, and rectangular all-caps buttons.
  */
 export default function AboutPage() {
   return (
-    <div className="bg-paper text-text">
-      {/* Hero */}
-      <header className="bg-brand text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-6 md:grid-cols-[1.1fr_1fr] md:px-8 md:pb-20">
-          <div>
-            <div className="flex items-center justify-between md:justify-start md:gap-8">
-              <Wordmark size="lg" inverted />
-              <Link href="/" className="btn text-[15px] text-white/90 underline-offset-4 hover:underline md:hidden">
-                Open app →
+    <div className="bg-paper text-[#3a3a3a]">
+      {/* Top bar */}
+      <header className="border-b border-line bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:px-8">
+          <Link href="/about" aria-label="Big Red Rides home">
+            <Wordmark />
+          </Link>
+          <nav className="flex items-center gap-5">
+            <a href="#how" className="btn hidden text-[15px] text-ink hover:text-brand md:inline">
+              How it works
+            </a>
+            <Link href="/" className="btn hidden text-[15px] text-ink hover:text-brand md:inline">
+              Open the app
+            </Link>
+            <Link href="/try" className="btn bg-gold px-4 py-2 text-[15px] text-ink hover:bg-[#d89d00]">
+              Test it out →
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero: big red headline on off-white, Denison's red button panel */}
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.15fr_1fr] md:px-8 md:pt-16">
+        <div>
+          <h1 className="display text-[72px] leading-[0.86] tracking-[0.1em] text-brand md:text-[120px]">
+            Get off
+            <br />
+            the Hill.
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[20px] leading-relaxed">
+            Big Red Rides connects Denison students who are going the same way: airport runs, weekend trips, break
+            travel and grocery runs. Offer a seat, ask for one, or split an Uber, then plan the details in a private
+            group chat.
+          </p>
+
+          <div className="mt-8 max-w-md bg-brand p-6 md:p-7">
+            <Link
+              href="/try"
+              className="btn flex items-center justify-between bg-gold px-6 py-4 text-[22px] text-ink hover:bg-[#d89d00]"
+            >
+              Test it out
+              <span aria-hidden>→</span>
+            </Link>
+            <p className="mt-2 text-[15px] text-white/90">Try the full app with sample rides. No account needed.</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Link href="/" className="btn bg-white px-4 py-3 text-center text-[16px] text-brand hover:bg-paper">
+                Open the app
               </Link>
-            </div>
-            <h1 className="display mt-10 text-[64px] leading-[0.88] md:text-[96px]">
-              Get off
-              <br />
-              the Hill.
-            </h1>
-            <p className="mt-5 max-w-lg font-serif text-[20px] italic text-white/90">
-              Carpools, airport runs and Uber splits, only for Denison students. Post where you&apos;re going, find
-              people going the same way, and sort out the details in a private group chat.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/" className="btn bg-white px-6 py-3.5 text-[18px] text-brand hover:bg-paper">
-                Open the app →
-              </Link>
-              <a href="#how" className="btn border border-white/70 px-6 py-3.5 text-[18px] text-white hover:bg-white/10">
+              <a href="#how" className="btn bg-brand-deep px-4 py-3 text-center text-[16px] text-white hover:bg-[#7e1417]">
                 How it works
               </a>
             </div>
           </div>
-          <div className="flex justify-center md:justify-end">
-            <Phone label="The feed">
-              <FeedScreen />
-            </Phone>
+        </div>
+        <div className="flex justify-center md:justify-end">
+          <Phone label="The ride feed">
+            <FeedScreen />
+          </Phone>
+        </div>
+      </section>
+
+      {/* The problem: editorial two-column, like Denison's "Prepared for Life" */}
+      <section className="border-t border-line bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1fr_1.3fr] md:gap-16 md:px-8 md:py-20">
+          <SectionTitle eyebrow="Why it matters">Leaving campus shouldn&apos;t be this hard.</SectionTitle>
+          <div className="space-y-6 text-[19px] leading-relaxed">
+            <p>
+              Granville is a great place to live and a hard place to leave. Students without cars rely on friends, a
+              long Uber to Columbus, or a post in a group chat that scrolls away before anyone answers.
+            </p>
+            <ul className="space-y-4 border-l-4 border-brand pl-6">
+              <li>
+                <strong className="text-ink">Everyone travels on the same days.</strong> Break weeks send students to
+                CMH and home at once, often in cars with empty seats.
+              </li>
+              <li>
+                <strong className="text-ink">Solo Ubers add up.</strong> Split four ways, a ride to the airport costs a
+                quarter as much.
+              </li>
+              <li>
+                <strong className="text-ink">Asking is awkward and scattered.</strong> &ldquo;Anyone driving to
+                Columbus Friday?&rdquo; gets lost across a dozen GroupMes.
+              </li>
+            </ul>
           </div>
         </div>
-      </header>
+      </section>
 
-      {/* The problem */}
-      <Section eyebrow="The problem" title="Granville is beautiful. It's also far from everything.">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Fact title="Break travel" body="Everyone heads to CMH or home on the same few days, and most cars leave with empty seats." />
-          <Fact title="Solo Ubers add up" body="A ride to the airport is easier to afford when three or four students split one car." />
-          <Fact title="Group chats get lost" body="“Anyone driving to Columbus Friday?” gets buried in a dozen GroupMes and never answered." />
+      {/* Three ways: columns divided by rules, no cards */}
+      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+        <SectionTitle eyebrow="Three ways to ride">One place for every trip off campus.</SectionTitle>
+        <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+          <Way color="text-brand" rule="border-t-brand" label="Offer a ride" example="Ohio State · Fri 4 PM · 3 seats · $8 each">
+            Driving somewhere? Post your empty seats and, if you like, a price per seat to cover gas.
+          </Way>
+          <Way color="text-[#8a6400]" rule="border-t-gold" label="Request a ride" example="Boston · Thanksgiving break · 1 seat">
+            Need to get somewhere? Post where and when you&apos;re going, and drivers heading that way can offer to take
+            you.
+          </Way>
+          <Way color="text-slate" rule="border-t-slate" label="Split an Uber" example="CMH · 6 AM · $60 total · about $15 each">
+            Booking an Uber or Lyft? Find one to three people to share it. The app shows what each person pays.
+          </Way>
         </div>
-      </Section>
-
-      {/* Three ways */}
-      <Section eyebrow="Three ways to ride" title="One place for every trip off campus.">
-        <div className="grid gap-4 md:grid-cols-3">
-          <Way color="bg-brand" label="Offer a ride" body="Driving somewhere? Post your empty seats and an optional price per seat." example="Ohio State, Fri 4pm · 3 seats · $8" />
-          <Way color="bg-gold" label="Request a ride" body="Need to get somewhere? Post where and when, and drivers can offer to take you." example="Boston, Thanksgiving break · 1 seat" />
-          <Way color="bg-slate" label="Split an Uber" body="Booking an Uber or Lyft? Find 1–3 people to share it. The app shows each person's share." example="CMH, 6am · $60 total · ~$15 each" />
-        </div>
-      </Section>
+      </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-4 bg-white">
-        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="display mt-2 text-[40px] text-ink md:text-[56px]">Four steps, start to pickup.</h2>
-          <div className="mt-10 grid items-start gap-10 md:grid-cols-[1fr_auto_auto] md:gap-8">
-            <ol className="space-y-6">
-              <Step n={1} title="Sign in with your Denison email">
-                Only @denison.edu addresses can join, enforced by the database itself, not just the screen.
+      <section id="how" className="scroll-mt-4 border-t border-line bg-white">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <SectionTitle eyebrow="How it works">From posting to pickup in four steps.</SectionTitle>
+          <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1fr_auto_auto] lg:gap-10">
+            <ol className="divide-y divide-line border-y border-line">
+              <Step n="01" title="Sign in with your Denison email">
+                Only @denison.edu addresses can join. The rule lives in the database, so it can&apos;t be bypassed.
               </Step>
-              <Step n={2} title="Post a trip, or find one">
-                Filter by Airport, Weekend Trip, Break Travel or Local/Grocery, or search a destination.
+              <Step n="02" title="Post a trip, or find one">
+                Filter by Airport, Weekend Trip, Break Travel or Local/Grocery, or search for a destination.
               </Step>
-              <Step n={3} title="Request to join">
-                The host gets an email, sees your message and seat count, and taps Accept. Seats update automatically.
+              <Step n="03" title="Request a seat">
+                The host gets an email, reads your note and taps Accept. Seat counts update on their own.
               </Step>
-              <Step n={4} title="Coordinate in a private chat">
-                Once accepted, the host and riders get a live group chat for pickup spot, luggage and timing.
+              <Step n="04" title="Plan it in a private chat">
+                The host and accepted riders share a live group chat for the pickup spot, luggage and timing.
               </Step>
             </ol>
             <Phone label="A ride page">
@@ -100,43 +150,68 @@ export default function AboutPage() {
               <ChatScreen />
             </Phone>
           </div>
-        </div>
-      </section>
-
-      {/* Built for Denison */}
-      <Section eyebrow="Built for Denison" title="Small details that make it work.">
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-          <Fact title="Denison-only" body="Every account is an @denison.edu address. No strangers from outside campus." />
-          <Fact title="Private by default" body="Chats are visible only to the host and accepted riders. Security rules live in the database." />
-          <Fact title="Email updates" body="Hosts hear about new requests; riders hear “You're in!” the moment they're accepted." />
-          <Fact title="Works like an app" body="Add it to your home screen on iPhone or Android. It opens full-screen with its own icon." />
-        </div>
-      </Section>
-
-      {/* Roadmap */}
-      <Section eyebrow="Roadmap" title="From prototype to the App Store.">
-        <ol className="grid gap-4 md:grid-cols-3">
-          <Stage when="Now" title="Web app" items={["Live at big-red-rides.vercel.app", "Installable on phones", "Posting, joining, chat, email updates"]} />
-          <Stage when="Next" title="Campus launch" items={["Sign in with Denison SSO + Duo", "Push notifications", "Pilot before Thanksgiving & winter break"]} />
-          <Stage when="Later" title="Native apps" items={["iPhone & Android apps from the same code", "Ride reminders the night before", "Venmo handles for easy payback"]} />
-        </ol>
-      </Section>
-
-      {/* CTA */}
-      <section className="bg-brand text-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-14 md:flex-row md:items-center md:justify-between md:px-8">
-          <div>
-            <p className="display text-[44px] leading-none md:text-[56px]">Going somewhere?</p>
-            <p className="mt-2 font-serif text-[18px] italic text-white/90">Someone on the Hill is probably going too.</p>
+          <div className="mt-12">
+            <Link href="/try" className="btn inline-flex items-center gap-3 bg-gold px-7 py-4 text-[20px] text-ink hover:bg-[#d89d00]">
+              Test it out yourself <span aria-hidden>→</span>
+            </Link>
           </div>
-          <Link href="/" className="btn bg-white px-7 py-4 text-[20px] text-brand hover:bg-paper">
-            Open Big Red Rides →
-          </Link>
         </div>
       </section>
 
-      <footer className="mx-auto max-w-6xl px-5 py-8 text-[13px] text-[#777] md:px-8">
-        A student project. Not an official Denison University service.
+      {/* Built for Denison: dark band with a 2×2 list */}
+      <section className="bg-ink text-white">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <SectionTitle eyebrow="Built for Denison" dark>
+            Small details that make it work.
+          </SectionTitle>
+          <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+            <Feature title="Denison students only">
+              Every account is an @denison.edu address. No strangers from off campus.
+            </Feature>
+            <Feature title="Private by default">Group chats are visible only to the host and accepted riders.</Feature>
+            <Feature title="Email updates">
+              Hosts hear about new requests. Riders hear &ldquo;You&apos;re in!&rdquo; the moment they&apos;re accepted.
+            </Feature>
+            <Feature title="Works like an app">
+              Add it to an iPhone or Android home screen and it opens full-screen with its own icon.
+            </Feature>
+          </dl>
+        </div>
+      </section>
+
+      {/* Roadmap: a simple timeline */}
+      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+        <SectionTitle eyebrow="Roadmap">From prototype to the App Store.</SectionTitle>
+        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
+          <Stage when="Now" title="Web app" items={["Live at big-red-rides.vercel.app", "Installs on any phone", "Posting, joining, chat and email updates"]} />
+          <Stage when="Next" title="Campus launch" items={["Sign in with Denison SSO and Duo", "Push notifications", "Pilot before Thanksgiving and winter break"]} />
+          <Stage when="Later" title="Native apps" items={["iPhone and Android apps from the same code", "Ride reminders the night before", "Venmo handles for easy payback"]} last />
+        </ol>
+      </section>
+
+      {/* Closing call to action, in Denison's red button panel */}
+      <section className="bg-brand text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 md:grid-cols-[1fr_auto] md:px-8">
+          <div>
+            <p className="display text-[48px] leading-none tracking-[0.08em] md:text-[64px]">Going somewhere?</p>
+            <p className="mt-3 font-serif text-[20px] italic text-white/90">Someone on the Hill is probably going too.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link href="/try" className="btn bg-gold px-7 py-4 text-center text-[20px] text-ink hover:bg-[#d89d00]">
+              Test it out →
+            </Link>
+            <Link href="/" className="btn bg-white px-7 py-4 text-center text-[20px] text-brand hover:bg-paper">
+              Open the app
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-brand-deep text-white/80">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-[14px] md:flex-row md:justify-between md:px-8">
+          <span className="display tracking-[0.12em] text-white">Big Red Rides</span>
+          <span>A student project. Not an official Denison University service.</span>
+        </div>
       </footer>
     </div>
   );
@@ -144,71 +219,83 @@ export default function AboutPage() {
 
 /* ───────────── building blocks ───────────── */
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
+/** Denison-style section heading: small red label, big condensed title with a thick underline. */
+function SectionTitle({ eyebrow, children, dark = false }: { eyebrow: string; children: React.ReactNode; dark?: boolean }) {
   return (
-    <p className="font-[family-name:var(--nf-display)] text-[15px] font-semibold uppercase tracking-[0.18em] text-brand">
-      {children}
-    </p>
-  );
-}
-
-function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
-  return (
-    <section className="mx-auto max-w-6xl px-5 py-16 md:px-8">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="display mt-2 max-w-3xl text-[40px] text-ink md:text-[56px]">{title}</h2>
-      <div className="mt-8">{children}</div>
-    </section>
-  );
-}
-
-function Fact({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="rounded-md border-t-4 border-brand bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
-      <h3 className="display text-[24px] text-ink">{title}</h3>
-      <p className="mt-2 text-[16px] leading-snug">{body}</p>
+    <div>
+      <p
+        className={`font-[family-name:var(--nf-display)] text-[16px] font-semibold uppercase tracking-[0.2em] ${
+          dark ? "text-gold" : "text-brand"
+        }`}
+      >
+        {eyebrow}
+      </p>
+      <h2 className={`display mt-3 max-w-3xl text-[42px] leading-[1.15] tracking-[0.06em] md:text-[58px] ${dark ? "text-white" : "text-ink"}`}>
+        <span className={`underline decoration-[6px] underline-offset-[12px] ${dark ? "decoration-gold" : "decoration-ink"}`}>
+          {children}
+        </span>
+      </h2>
     </div>
   );
 }
 
-function Way({ color, label, body, example }: { color: string; label: string; body: string; example: string }) {
+function Way({
+  color,
+  rule,
+  label,
+  example,
+  children,
+}: {
+  color: string;
+  rule: string;
+  label: string;
+  example: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="overflow-hidden rounded-md bg-white shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
-      <div className={`${color} h-2`} />
-      <div className="p-5">
-        <h3 className="display text-[28px] text-ink">{label}</h3>
-        <p className="mt-2 text-[16px] leading-snug">{body}</p>
-        <p className="mt-4 border-t border-line pt-3 font-serif text-[15px] italic">e.g. {example}</p>
-      </div>
+    <div className={`border-t-[6px] ${rule} pt-5 md:border-l md:border-l-line md:px-8 md:first:border-l-0 md:first:pl-0`}>
+      <h3 className={`display text-[32px] tracking-[0.06em] ${color}`}>{label}</h3>
+      <p className="mt-3 text-[19px] leading-relaxed">{children}</p>
+      <p className="mt-4 font-serif text-[16px] italic text-[#666]">e.g. {example}</p>
     </div>
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
+function Step({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <li className="flex gap-4">
-      <span className="display flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-[22px] text-white">
-        {n}
-      </span>
+    <li className="flex gap-6 py-6">
+      <span className="display w-14 shrink-0 text-[40px] leading-none text-brand">{n}</span>
       <div>
-        <h3 className="display text-[24px] text-ink">{title}</h3>
-        <p className="mt-1 text-[16px] leading-snug">{children}</p>
+        <h3 className="display text-[26px] tracking-[0.05em] text-ink">{title}</h3>
+        <p className="mt-1.5 text-[18px] leading-relaxed">{children}</p>
       </div>
     </li>
   );
 }
 
-function Stage({ when, title, items }: { when: string; title: string; items: string[] }) {
+function Feature({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <li className="rounded-md bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
-      <span className="btn bg-ink px-2 py-0.5 text-[12px] text-white">{when}</span>
-      <h3 className="display mt-3 text-[28px] text-ink">{title}</h3>
-      <ul className="mt-2 space-y-1.5 text-[16px]">
+    <div className="border-t border-white/25 pt-5">
+      <dt className="display text-[26px] tracking-[0.06em] text-white">{title}</dt>
+      <dd className="mt-2 text-[18px] leading-relaxed text-white/85">{children}</dd>
+    </div>
+  );
+}
+
+function Stage({ when, title, items, last = false }: { when: string; title: string; items: string[]; last?: boolean }) {
+  return (
+    <li className="relative md:pr-10">
+      <div className="flex items-center gap-3">
+        <span className="h-4 w-4 shrink-0 rounded-full bg-brand" />
+        <span className={`hidden h-[3px] flex-1 md:block ${last ? "bg-transparent" : "bg-line"}`} />
+      </div>
+      <p className="mt-4 font-[family-name:var(--nf-display)] text-[15px] font-semibold uppercase tracking-[0.2em] text-brand">
+        {when}
+      </p>
+      <h3 className="display mt-1 text-[32px] tracking-[0.06em] text-ink">{title}</h3>
+      <ul className="mt-3 space-y-2 text-[18px] leading-snug">
         {items.map((i) => (
-          <li key={i} className="flex gap-2">
-            <span className="text-brand">▸</span>
-            {i}
-          </li>
+          <li key={i}>{i}</li>
         ))}
       </ul>
     </li>

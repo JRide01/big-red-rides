@@ -3,7 +3,8 @@
 Carpools, airport runs and Uber splits, only for Denison students.
 
 - **Live app:** https://big-red-rides.vercel.app
-- **How it works (public, no account needed):** https://big-red-rides.vercel.app/about
+- **Test it out (sample data, no account needed):** https://big-red-rides.vercel.app/try
+- **How it works (public page):** https://big-red-rides.vercel.app/about
 - **Full plan, database design, roadmap, mobile app plan:** [PLAN.md](PLAN.md)
 
 ## What it does
@@ -38,7 +39,7 @@ With no Supabase keys the app runs in **demo mode** (sample rides, no login). Se
 
 ```
 src/app/            pages: / (feed), /rides/[id], /rides/[id]/chat, /post, /my-rides,
-                    /chats, /profile, /login, /onboarding, /about, /api/notify
+                    /chats, /profile, /login, /onboarding, /about, /try, /api/notify
 src/components/     UI pieces (BottomNav, feed cards, ride panels, …)
 src/lib/            data access (Supabase queries), email, types
 supabase/migrations SQL for tables and security rules; run in order

@@ -150,8 +150,17 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-auto pt-8 text-center">
-          <Link href="/about" className="btn text-[15px] text-brand-dark underline-offset-4 hover:underline">
-            New here? See how it works →
+          <div className="border-t border-line pt-6">
+            <p className="text-[15px]">Just looking?</p>
+            <Link
+              href="/try"
+              className="btn mt-2 flex items-center justify-center gap-2 bg-gold py-3.5 text-[18px] text-ink hover:bg-[#d89d00]"
+            >
+              Test it out, no account needed →
+            </Link>
+          </div>
+          <Link href="/about" className="btn mt-4 inline-block text-[15px] text-brand-dark underline-offset-4 hover:underline">
+            How it works →
           </Link>
           <p className="mt-3 font-serif text-[14px] italic">
             Only current students with an @denison.edu address can join.

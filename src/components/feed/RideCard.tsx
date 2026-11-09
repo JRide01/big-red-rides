@@ -37,17 +37,24 @@ export function seatsLine(ride: Ride) {
   return `${left} ${noun}${left > 1 ? "s" : ""} left`;
 }
 
-export function RideCard({ ride, isMine = false }: { ride: Ride; isMine?: boolean }) {
+interface RideCardProps {
+  ride: Ride;
+  isMine?: boolean;
+  /** Replace the action button with a status pill, e.g. "Requested" or "Going". */
+  badge?: string;
+  /** Use a click handler instead of a link (the /try sandbox). */
+  onSelect?: () => void;
+}
+
+export function RideCard({ ride, isMine = false, badge, onSelect }: RideCardProps) {
   const full = ride.status === "full";
   const price = priceLine(ride);
   const action = ride.kind === "request" ? "Offer a ride" : "Request to join";
   const style = KIND_STYLES[ride.kind];
+  const cls = `relative block w-full overflow-hidden rounded-md bg-white text-left shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,0.18)] ${full && !badge ? "opacity-60" : ""}`;
 
-  return (
-    <Link
-      href={`/rides/${ride.id}`}
-      className={`relative block overflow-hidden rounded-md bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,0.18)] ${full ? "opacity-60" : ""}`}
-    >
+  const body = (
+    <>
       <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${style.bar}`} />
       <div className="py-4 pl-6 pr-4">
         <div className="flex items-center gap-2 font-[family-name:var(--nf-display)] text-[13px] font-semibold uppercase tracking-[0.12em]">
@@ -71,17 +78,27 @@ export function RideCard({ ride, isMine = false }: { ride: Ride; isMine?: boolea
               {ride.host?.class_year ? ` '${String(ride.host.class_year).slice(2)}` : ""}
             </div>
           </div>
-          {isMine ? (
+          {badge ? (
+            <span className="btn shrink-0 bg-slate px-3 py-2 text-[14px] text-white">{badge}</span>
+          ) : isMine ? (
             <span className="btn shrink-0 bg-gold px-3 py-2 text-[14px] text-ink">Your post</span>
           ) : (
-            <span
-              className={`btn shrink-0 px-4 py-2.5 text-[15px] text-white ${full ? "bg-[#bbb]" : "bg-brand"}`}
-            >
+            <span className={`btn shrink-0 px-4 py-2.5 text-[15px] text-white ${full ? "bg-[#bbb]" : "bg-brand"}`}>
               {full ? "Full" : `${action} →`}
             </span>
           )}
         </div>
       </div>
+    </>
+  );
+
+  return onSelect ? (
+    <button type="button" onClick={onSelect} className={cls}>
+      {body}
+    </button>
+  ) : (
+    <Link href={`/rides/${ride.id}`} className={cls}>
+      {body}
     </Link>
   );
 }
