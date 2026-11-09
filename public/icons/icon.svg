@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#c8102e"/>
+  <!-- cabin -->
+  <path d="M168 252 L206 196 Q212 188 222 188 L292 188 Q302 188 308 196 L346 252 Z" fill="#fff"/>
+  <!-- windows -->
+  <path d="M190 246 L216 208 L252 208 L252 246 Z" fill="#c8102e"/>
+  <path d="M264 246 L264 208 L298 208 L324 246 Z" fill="#c8102e"/>
+  <!-- body -->
+  <rect x="118" y="244" width="276" height="86" rx="30" fill="#fff"/>
+  <!-- headlight / taillight -->
+  <rect x="368" y="270" width="16" height="12" rx="4" fill="#eaaa00"/>
+  <rect x="128" y="270" width="14" height="12" rx="4" fill="#c8102e"/>
+  <!-- wheels -->
+  <circle cx="190" cy="334" r="36" fill="#c8102e"/>
+  <circle cx="190" cy="334" r="27" fill="#fff"/>
+  <circle cx="190" cy="334" r="11" fill="#c8102e"/>
+  <circle cx="322" cy="334" r="36" fill="#c8102e"/>
+  <circle cx="322" cy="334" r="27" fill="#fff"/>
+  <circle cx="322" cy="334" r="11" fill="#c8102e"/>
+  <!-- road -->
+  <rect x="104" y="382" width="304" height="12" rx="6" fill="#eaaa00"/>
+</svg>

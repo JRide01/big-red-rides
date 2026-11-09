@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppPage } from "@/components/BottomNav";
+import { InstallHelp } from "@/components/InstallHelp";
 import { inputClass, labelClass } from "@/components/ui";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -155,6 +156,8 @@ export default function ProfilePage() {
                 <StatusText status={passwordStatus} />
               </div>
             </form>
+
+            <InstallHelp />
 
             <div className="border-t border-line pt-6">
               <button

@@ -133,3 +133,28 @@ Students already log in to Denison systems with their Denison account + Duo. The
 | Profile | `/profile` | Name, class year, password, sign out |
 
 Ride page `/rides/[id]`: details, Request to join / Offer to drive, host's Accept/Decline, Cancel, public questions, and the link to the group chat.
+
+## 5. Mobile app plan
+
+The fastest path to "an app on students' phones" reuses this exact website. No rewrite needed until there's a reason.
+
+### Phase 1: Installable web app ✅ (done)
+- The site is a Progressive Web App: `src/app/manifest.ts`, icons in `public/icons/` (made by `node scripts/make-icons.mjs`), red theme colour.
+- iPhone: Safari → Share → **Add to Home Screen**. Android/Chrome: **Install app** (the Profile tab shows the right steps for each phone).
+- It opens full-screen with its own icon and the bottom tab bar, like a native app.
+- Good enough for a pilot with friends and a first campus launch.
+
+### Phase 2: App Store and Google Play (when there are real users)
+Wrap the live site in a native shell with **Capacitor** (by Ionic):
+1. `npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android`, then `npx cap init "Big Red Rides" edu.denison.bigredrides`.
+2. Point the shell at the live site (`server.url: "https://big-red-rides.vercel.app"` in `capacitor.config.ts`), so every Vercel deploy updates the app too.
+3. Add **push notifications** (`@capacitor/push-notifications`, Firebase Cloud Messaging + Apple Push). Native features like this matter: Apple rejects apps that are only a website in a frame.
+4. Accounts needed: Apple Developer Program ($99/year) and Google Play Console ($25 once). Building the iPhone version needs a Mac, or a cloud build service.
+5. Before submitting: a privacy policy page, an in-app way to delete your account, and a way to report users (both stores require these for apps with user content).
+
+### Phase 3: Fully native (only if needed)
+If the app outgrows a web shell (offline use, maps, heavy animation), rebuild the screens in **Expo (React Native)**. The Supabase database, security rules, and most TypeScript logic in `src/lib/` carry over unchanged; only the UI is rewritten.
+
+### Also before a real launch
+- Swap the prototype password login for **Denison SSO + Duo** (see "Switching to Denison single sign-on").
+- Get Denison's OK to use the name and colours, or rebrand. The site currently says "A student project. Not an official Denison University service."

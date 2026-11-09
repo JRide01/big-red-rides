@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
@@ -148,9 +149,14 @@ export default function LoginPage() {
           {!error && notice && <p className="border-l-4 border-gold bg-white p-3">{notice}</p>}
         </div>
 
-        <p className="mt-auto pt-8 text-center font-serif text-[14px] italic">
-          Only current students with an @denison.edu address can join.
-        </p>
+        <div className="mt-auto pt-8 text-center">
+          <Link href="/about" className="btn text-[15px] text-brand-dark underline-offset-4 hover:underline">
+            New here? See how it works →
+          </Link>
+          <p className="mt-3 font-serif text-[14px] italic">
+            Only current students with an @denison.edu address can join.
+          </p>
+        </div>
       </main>
     </div>
   );
