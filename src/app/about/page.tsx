@@ -172,6 +172,12 @@ export default function AboutPage() {
             <Feature title="Email updates">
               Hosts hear about new requests. Riders hear &ldquo;You&apos;re in!&rdquo; the moment they&apos;re accepted.
             </Feature>
+            <Feature title="Every report is reviewed">
+              Any ride or chat can be reported in two taps. Admins get an email and can cancel a ride.
+            </Feature>
+            <Feature title="Share to any group chat">
+              One tap sends a ride link to GroupMe or iMessage. It opens straight to that ride after sign-in.
+            </Feature>
             <Feature title="Works like an app">
               Add it to an iPhone or Android home screen and it opens full-screen with its own icon.
             </Feature>
@@ -210,7 +216,20 @@ export default function AboutPage() {
       <footer className="bg-brand-deep text-white/80">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-[14px] md:flex-row md:justify-between md:px-8">
           <span className="display tracking-[0.12em] text-white">Big Red Rides</span>
-          <span>A student project. Not an official Denison University service.</span>
+          <span>
+            <Link href="/terms" className="underline underline-offset-4 hover:text-white">
+              Terms
+            </Link>{" "}
+            ·{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-white">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/safety" className="underline underline-offset-4 hover:text-white">
+              Safety
+            </Link>{" "}
+            · An independent student project, not affiliated with or endorsed by Denison University.
+          </span>
         </div>
       </footer>
     </div>

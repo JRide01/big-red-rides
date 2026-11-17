@@ -194,7 +194,8 @@ export default function TryPage() {
             </h1>
             <p className="mt-6 max-w-[34rem] text-[20px] leading-relaxed text-text">
               The phone on the right is the real Big Red Rides app, running on sample rides. Other &ldquo;students&rdquo;
-              answer automatically, and nothing you do is saved or sent.
+              answer automatically, and nothing you do is saved or sent. Big Red Rides is an independent student project, not
+              affiliated with Denison University.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">

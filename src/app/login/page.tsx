@@ -3,35 +3,55 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { TERMS_VERSION } from "@/components/LegalPage";
 import { Wordmark } from "@/components/Wordmark";
 import { PrimaryButton, inputClass, labelClass } from "@/components/ui";
-import { friendlyAuthError, isDenisonEmail } from "@/lib/auth";
+import { CLASS_YEARS, friendlyAuthError, isDenisonEmail } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 /*
- * Prototype sign-in: Denison email + password.
- * In production this screen would be replaced by Denison's own single sign-on
- * (the Duo login students already use), via Supabase's SAML SSO. See PLAN.md.
+ * Sign in, or create an account with full name, class year and the terms.
+ * Big Red Rides accounts are separate from Denison accounts (see /terms).
  */
 type Mode = "signin" | "signup";
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
+  const [name, setName] = useState("");
+  const [classYear, setClassYear] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const isSignup = mode === "signup";
+
+  function nextPath() {
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  }
+
   async function goAfterSignIn(userId: string) {
-    const { data: profile } = await createClient()
-      .from("profiles")
-      .select("full_name")
-      .eq("id", userId)
-      .single();
-    router.replace(profile?.full_name ? "/" : "/onboarding");
+    const { data: profile } = await createClient().from("profiles").select("full_name").eq("id", userId).single();
+    const dest = nextPath();
+    router.replace(profile?.full_name ? dest : `/onboarding${dest === "/" ? "" : `?next=${encodeURIComponent(dest)}`}`);
     router.refresh();
+  }
+
+  function validate(clean: string): string | null {
+    if (isSignup) {
+      const fullName = name.trim().replace(/\s+/g, " ");
+      if (fullName.length < 3 || !fullName.includes(" ")) return "Enter your first and last name.";
+      if (!classYear) return "Pick your class year.";
+    }
+    if (!isDenisonEmail(clean)) return "Use your @denison.edu email address.";
+    if (password.length < 8) return "Passwords need at least 8 characters.";
+    if (isSignup && !agreed) return "Please confirm you're 18+ and agree to the Terms and Privacy Policy.";
+    return null;
   }
 
   async function submit(e: React.FormEvent) {
@@ -39,8 +59,8 @@ export default function LoginPage() {
     setError(null);
     setNotice(null);
     const clean = email.trim().toLowerCase();
-    if (!isDenisonEmail(clean)) return setError("Use your @denison.edu email address.");
-    if (password.length < 8) return setError("Passwords need at least 8 characters.");
+    const problem = validate(clean);
+    if (problem) return setError(problem);
 
     setBusy(true);
     try {
@@ -54,14 +74,27 @@ export default function LoginPage() {
         if (error) throw error;
         await goAfterSignIn(data.user.id);
       } else {
-        const { data, error } = await supabase.auth.signUp({ email: clean, password });
+        const { data, error } = await supabase.auth.signUp({
+          email: clean,
+          password,
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            // Saved on the account; the database copies it into the profile.
+            data: {
+              full_name: name.trim().replace(/\s+/g, " "),
+              class_year: classYear,
+              terms_version: TERMS_VERSION,
+            },
+          },
+        });
         if (error) throw error;
         if (data.session && data.user) {
           await goAfterSignIn(data.user.id);
         } else {
-          // Supabase's "Confirm email" setting is on: they must click a link first.
-          setNotice(`Almost done: we emailed ${clean} a link to confirm your account. Click it, then sign in here.`);
+          // Supabase's "Confirm email" setting is on: they confirm, then sign in.
+          setNotice(`Almost done! We emailed ${clean} a link to confirm your account. Click it, then sign in here.`);
           setMode("signin");
+          setPassword("");
           setBusy(false);
         }
       }
@@ -71,13 +104,11 @@ export default function LoginPage() {
     }
   }
 
-  const isSignup = mode === "signup";
-
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper">
-      <header className="bg-brand px-6 pb-8 pt-6 text-white">
+      <header className="bg-brand px-6 pb-6 pt-5 text-white">
         <Wordmark size="lg" inverted />
-        <h1 className="display mt-8 text-[52px] leading-[0.9]">
+        <h1 className="display mt-6 text-[46px] leading-[0.9]">
           Get off
           <br />
           the Hill.
@@ -87,15 +118,15 @@ export default function LoginPage() {
         </p>
       </header>
 
-      <main className="flex flex-1 flex-col px-6 pb-8 pt-6">
+      <main className="flex flex-1 flex-col px-6 pb-6 pt-5">
         {!isSupabaseConfigured && (
           <p className="mb-6 border-l-4 border-gold bg-white p-3 text-[15px]">
-            <strong className="text-ink">Demo mode:</strong> Supabase isn&apos;t connected. Any Denison email and
-            8+ character password works.
+            <strong className="text-ink">Demo mode:</strong> Supabase isn&apos;t connected. Any Denison email and 8+
+            character password works.
           </p>
         )}
 
-        <div role="tablist" className="mb-6 grid grid-cols-2 border-b border-line">
+        <div role="tablist" className="mb-5 grid grid-cols-2 border-b border-line">
           {(["signin", "signup"] as const).map((m) => (
             <button
               key={m}
@@ -115,7 +146,41 @@ export default function LoginPage() {
           ))}
         </div>
 
-        <form onSubmit={submit} className="space-y-5" noValidate>
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          {isSignup && (
+            <>
+              <label className="block">
+                <span className={labelClass}>Full name</span>
+                <input
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="First and last name"
+                  maxLength={60}
+                  className={inputClass}
+                />
+              </label>
+              <fieldset>
+                <legend className={labelClass}>Class year</legend>
+                <div className="mt-1.5 grid grid-cols-4 gap-2">
+                  {CLASS_YEARS.map((y) => (
+                    <button
+                      key={y}
+                      type="button"
+                      aria-pressed={classYear === y}
+                      onClick={() => setClassYear(y)}
+                      className={`btn border py-2.5 text-[18px] ${
+                        classYear === y ? "border-brand bg-brand text-white" : "border-[#bbb] bg-white text-ink"
+                      }`}
+                    >
+                      &apos;{String(y).slice(2)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
+
           <label className="block">
             <span className={labelClass}>Denison email</span>
             <input
@@ -128,17 +193,59 @@ export default function LoginPage() {
               className={inputClass}
             />
           </label>
-          <label className="block">
-            <span className={labelClass}>{isSignup ? "Choose a password" : "Password"}</span>
-            <input
-              type="password"
-              autoComplete={isSignup ? "new-password" : "current-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={isSignup ? "At least 8 characters" : ""}
-              className={inputClass}
-            />
-          </label>
+
+          <div>
+            <label className="block">
+              <span className={labelClass}>{isSignup ? "Create a password" : "Password"}</span>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={isSignup ? "new-password" : "current-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={isSignup ? "At least 8 characters" : ""}
+                  className={`${inputClass} pr-20`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="btn absolute right-2 top-1/2 mt-[3px] -translate-y-1/2 px-2 py-1 text-[13px] text-[#777]"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </label>
+            <p className="mt-1.5 flex gap-2 text-[14px] leading-snug">
+              <span aria-hidden className="text-brand">●</span>
+              <span>
+                This is <strong className="text-ink">not</strong> your Denison login.{" "}
+                {isSignup ? "Pick a new password, not your Denison one." : "Use the password you made for Big Red Rides."}
+              </span>
+            </p>
+          </div>
+
+          {isSignup && (
+            <label className="flex cursor-pointer items-start gap-3 rounded-[3px] border border-[#bbb] bg-white p-3 text-[15px] leading-snug">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--brand)]"
+              />
+              <span>
+                I&apos;m 18 or older, and I agree to the{" "}
+                <Link href="/terms" target="_blank" className="font-semibold text-brand-dark underline">
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" target="_blank" className="font-semibold text-brand-dark underline">
+                  Privacy Policy
+                </Link>
+                . I understand rides are arranged between students at their own risk.
+              </span>
+            </label>
+          )}
+
           <PrimaryButton busy={busy} busyText={isSignup ? "Creating…" : "Signing in…"}>
             {isSignup ? "Create account →" : "Sign in →"}
           </PrimaryButton>
@@ -149,8 +256,8 @@ export default function LoginPage() {
           {!error && notice && <p className="border-l-4 border-gold bg-white p-3">{notice}</p>}
         </div>
 
-        <div className="mt-auto pt-8 text-center">
-          <div className="border-t border-line pt-6">
+        <div className="mt-auto pt-5 text-center">
+          <div className="border-t border-line pt-4">
             <p className="text-[15px]">Just looking?</p>
             <Link
               href="/try"
@@ -162,8 +269,10 @@ export default function LoginPage() {
           <Link href="/about" className="btn mt-4 inline-block text-[15px] text-brand-dark underline-offset-4 hover:underline">
             How it works →
           </Link>
-          <p className="mt-3 font-serif text-[14px] italic">
-            Only current students with an @denison.edu address can join.
+          <p className="mt-3 text-[13px] leading-snug text-[#666]">
+            Big Red Rides is an independent student project, not affiliated with or endorsed by Denison University.{" "}
+            <Link href="/terms" className="underline">Terms</Link> · <Link href="/privacy" className="underline">Privacy</Link> ·{" "}
+            <Link href="/safety" className="underline">Safety</Link>
           </p>
         </div>
       </main>

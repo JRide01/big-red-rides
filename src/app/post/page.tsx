@@ -97,7 +97,9 @@ export default function PostRidePage() {
         } = await supabase.auth.getUser();
         if (!user) return router.replace("/login");
 
-        const { error } = await supabase.from("rides").insert({
+        const { data: created, error } = await supabase
+          .from("rides")
+          .insert({
           host_id: user.id,
           kind,
           category,
@@ -108,9 +110,14 @@ export default function PostRidePage() {
           seats,
           price_per_seat: kind === "offer" ? Math.round(total * 100) / 100 : null,
           est_total_cost: kind === "split" ? Math.round(total * 100) / 100 : null,
-          notes: notes.trim() || null,
-        });
+            notes: notes.trim() || null,
+          })
+          .select("id")
+          .single();
         if (error) throw error;
+        router.replace(`/rides/${created.id}?new=1`);
+        router.refresh();
+        return;
       }
       router.replace("/?posted=1");
       router.refresh();

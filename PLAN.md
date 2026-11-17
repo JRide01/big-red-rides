@@ -75,7 +75,7 @@ Key decisions:
 
 ### Week 4: Polish, safety, launch
 - [ ] PWA: manifest and icons so students can "Add to Home Screen"
-- [ ] Report a user/post button and a basic admin view
+- [x] Report a ride or chat, safety guidelines page, and an admin view to review reports *(done: `/safety`, `/admin`, `0004_safety.sql`)*
 - [ ] Auto-hide rides once `depart_at` has passed; mark completed
 - [ ] Empty states, loading states, error messages
 - [ ] Test with 5–10 friends; fix what confuses them
@@ -99,7 +99,7 @@ Without Supabase keys the app runs in **demo mode**: the Feed shows sample rides
 ### Connecting Supabase
 
 1. Create a free project at supabase.com.
-2. **SQL Editor** → run the files in `supabase/migrations/` in order (`0001`, `0002`, `0003`).
+2. **SQL Editor** → run the files in `supabase/migrations/` in order (`0001` to `0004`). The last one makes the first account an admin; add more admins with `insert into public.admins (user_id) select id from public.profiles where email = '...';`
 3. **Project Settings → API Keys** → copy the URL and publishable key into `.env.local` (start from `.env.example`). Restart `npm run dev`.
 4. **Authentication → Sign In / Providers**: keep Email enabled. Turn **Confirm email** off if you want new accounts to work immediately (prototype); leave it on to make students click a link once.
 5. **Authentication → URL Configuration**: add `http://localhost:3000/auth/callback` and your Vercel URL + `/auth/callback` to Redirect URLs.
@@ -130,9 +130,19 @@ Students already log in to Denison systems with their Denison account + Duo. The
 | My Rides | `/my-rides` | Going (accepted), Hosting (with new-request badges), Requested (pending), Past & closed |
 | ＋ | `/post` | Post an offer, request or Uber split |
 | Chats | `/chats` | Group chats you're in → `/rides/[id]/chat` |
-| Profile | `/profile` | Name, class year, password, sign out |
+| Profile | `/profile` | Name, class year, password, links to Safety and (for admins) Admin, sign out |
+| (public) | `/safety` | Safety and community guidelines |
+| (admins) | `/admin` | Review reports, mark resolved, cancel a ride |
 
-Ride page `/rides/[id]`: details, Request to join / Offer to drive, host's Accept/Decline, Cancel, public questions, and the link to the group chat.
+Ride page `/rides/[id]`: details, **Share**, Request to join / Offer to drive, host's Accept/Decline, Cancel, public questions, **Report this ride**, and the link to the group chat. A shared ride link sends signed-out visitors to sign in, then straight back to that ride.
+
+### Trust and safety
+
+- **Denison-only accounts**, enforced by a database trigger.
+- **Reports:** any ride or chat can be reported (reason + optional details). Reports are private: the reporter and admins can read them, nobody else. Each new report emails the admin inbox.
+- **Admins** live in the `admins` table, which the app can't write to. They can resolve reports and cancel any ride.
+- **Guidelines** at `/safety` cover what the app does, habits before riding, rules for drivers and riders, what isn't allowed, and what happens after a report. New accounts agree to them at sign-up.
+- **Not built yet:** blocking a user, removing an account from the admin page, background or licence checks.
 
 ## 5. Mobile app plan
 
@@ -158,3 +168,18 @@ If the app outgrows a web shell (offline use, maps, heavy animation), rebuild th
 ### Also before a real launch
 - Swap the prototype password login for **Denison SSO + Duo** (see "Switching to Denison single sign-on").
 - Get Denison's OK to use the name and colours, or rebrand. The site currently says "A student project. Not an official Denison University service."
+
+## 6. Custom domain (planned: bigredrides.app)
+
+Checked on Nov 17, 2026: `bigredrides.com` is taken; `bigredrides.app`, `bigredrides.co`, `bigredride.com`, `rideoffthehill.com` and `granvillerides.com` were available.
+
+1. **Buy it** in Vercel (Project → Settings → Domains → Buy), so DNS and HTTPS are set up automatically. `.app` domains require HTTPS, which Vercel provides.
+2. **Point the app at it:** in Vercel → Settings → Environment Variables add `NEXT_PUBLIC_SITE_URL=https://bigredrides.app` (used for link previews), then redeploy.
+3. **Supabase → Authentication → URL Configuration:** set Site URL to `https://bigredrides.app` and add `https://bigredrides.app/auth/callback` to Redirect URLs. Keep the old `vercel.app` entries until the switch is done.
+4. **Optional, better email:** with your own domain, a sender like Resend (free tier) can send from `noreply@bigredrides.app` instead of the Gmail account, which lands in inboxes more reliably.
+
+## 7. Legal and liability
+
+- `/terms`, `/privacy` and `/safety` are public. New accounts must tick "I'm 18 or older and agree to the Terms and Privacy Policy"; the profile stores `terms_accepted_at` and `terms_version` (migration `0005`).
+- The site says on the login screen, Profile, How it works, Test it out and every legal page that Big Red Rides is independent of Denison University, and that the password should not be the Denison one.
+- **These terms were written without a lawyer.** They reduce risk but can't remove all liability (for example, courts may not enforce a release against gross negligence). Before a real launch: have a lawyer review them, and consider forming an LLC (Ohio filing fee is $99) so the app isn't run by you personally.

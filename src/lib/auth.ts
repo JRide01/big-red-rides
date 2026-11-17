@@ -29,3 +29,10 @@ export function friendlyAuthError(message: string) {
   }
   return message;
 }
+
+/** The four current class years. Seniors graduate in May, so from June on the senior class is next year's. */
+export const CLASS_YEARS = (() => {
+  const now = new Date();
+  const senior = now.getFullYear() + (now.getMonth() >= 5 ? 1 : 0);
+  return Array.from({ length: 4 }, (_, i) => senior + i);
+})();

@@ -154,6 +154,13 @@ export function JoinPanel({ detail, onChange }: { detail: RideDetail; onChange: 
       >
         {busy ? "Sending…" : isRequestPost ? "Offer to drive →" : "Send request →"}
       </button>
+      <p className="text-center text-[13px]">
+        Riding together means following the{" "}
+        <Link href="/safety" className="underline underline-offset-2">
+          safety guidelines
+        </Link>
+        .
+      </p>
       {errorBox}
     </section>
   );

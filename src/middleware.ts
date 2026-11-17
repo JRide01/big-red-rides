@@ -5,7 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // answer 401 instead of being redirected to the login page.
 // /about is the public "how it works" page; the others are files phones and
 // link previews fetch without being signed in.
-const PUBLIC_PATHS = ["/login", "/auth", "/api", "/about", "/try", "/opengraph-image", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/login", "/auth", "/api", "/about", "/try", "/safety", "/terms", "/privacy", "/opengraph-image", "/manifest.webmanifest"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -38,14 +38,15 @@ export async function middleware(request: NextRequest) {
   if (!user && !isPublic) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
-    to.search = "";
+    // Come back here after signing in (e.g. a ride link shared in a group chat).
+    to.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
   if (user && path === "/login") {
-    const to = request.nextUrl.clone();
-    to.pathname = "/";
-    to.search = "";
-    return NextResponse.redirect(to);
+    // Already signed in: go where they were heading, or home.
+    const next = request.nextUrl.searchParams.get("next");
+    const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    return NextResponse.redirect(new URL(dest, request.nextUrl.origin));
   }
 
   return response;

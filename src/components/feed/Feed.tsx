@@ -8,6 +8,7 @@ import { AppPage } from "../BottomNav";
 import { Wordmark } from "../Wordmark";
 import { FilterBar } from "./FilterBar";
 import { RideCard } from "./RideCard";
+import { RideList } from "./RideList";
 
 const DEFAULT_FILTERS: FeedFilters = { kind: "all", category: "all", search: "" };
 
@@ -81,7 +82,7 @@ export function Feed() {
 
         {loading && rides.length === 0
           ? Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-44 animate-pulse rounded-md bg-[#e4dfdb]" />)
-          : rides.map((ride) => <RideCard key={ride.id} ride={ride} isMine={ride.host_id === myId} />)}
+          : <RideList rides={rides} render={(ride) => <RideCard key={ride.id} ride={ride} isMine={ride.host_id === myId} />} />}
 
         {!loading && !error && rides.length === 0 && (
           <div className="py-14 text-center">

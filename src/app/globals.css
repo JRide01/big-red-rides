@@ -52,3 +52,85 @@ body {
   letter-spacing: 0.1em;
   border-radius: 3px;
 }
+
+/* ───────────── polish ───────────── */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Tailwind 4 leaves buttons with the default arrow cursor. */
+button:not(:disabled),
+[role="tab"],
+label[for],
+summary {
+  cursor: pointer;
+}
+
+/* One clear keyboard focus ring everywhere (mouse and touch don't show it). */
+:focus-visible {
+  outline: 3px solid var(--slate);
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* Headlines wrap into even lines instead of leaving one word alone. */
+.display,
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Buttons and cards respond to a press. */
+.btn {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.08s ease;
+}
+button.btn:active:not(:disabled),
+a.btn:active {
+  transform: translateY(1px);
+}
+
+/* New content slides up slightly instead of popping. No fade, so it can never get stuck see-through. */
+@keyframes rise {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

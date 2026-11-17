@@ -16,8 +16,9 @@ export const runtime = "nodejs";
  *   decided    host accepted/declined rider  → email the rider
  *   left       rider withdrew / left         → email the host
  *   cancelled  host cancelled the ride       → email everyone who'd asked or joined
+ *   reported   student filed a safety report → email the admin inbox
  */
-type Event = "requested" | "decided" | "left" | "cancelled";
+type Event = "requested" | "decided" | "left" | "cancelled" | "reported";
 const FRESH_MS = 3 * 60 * 1000;
 
 const fresh = (iso: string) => Date.now() - new Date(iso).getTime() < FRESH_MS;
@@ -54,6 +55,23 @@ export async function POST(req: NextRequest) {
   const person = "full_name, email";
 
   try {
+    if (body.event === "reported") {
+      // The reporter can read back their own report; anyone else gets nothing.
+      const { data: report } = await supabase
+        .from("reports")
+        .select("*, ride:rides(destination)")
+        .eq("id", body.id)
+        .maybeSingle();
+      if (!report || report.reporter_id !== me || !fresh(report.created_at)) return ignored();
+      const reason = String(report.reason).replace(/_/g, " ");
+      const lines = [`A student filed a report (${reason}) about a ${report.context}.`];
+      if (report.ride?.destination) lines.push(`Ride: ${report.ride.destination}`);
+      if (report.details) lines.push(`What they wrote: “${report.details}”`);
+      lines.push("Open the admin page to review it.");
+      await send(process.env.GMAIL_USER!, `New safety report: ${reason}`, "New safety report", lines, "Review reports", origin, `${origin}/admin`);
+      return NextResponse.json({ sent: true });
+    }
+
     if (body.event === "cancelled") {
       const { data: ride } = await supabase.from("rides").select("*").eq("id", body.id).maybeSingle();
       if (!ride || ride.host_id !== me || ride.status !== "cancelled" || !fresh(ride.updated_at)) return ignored();

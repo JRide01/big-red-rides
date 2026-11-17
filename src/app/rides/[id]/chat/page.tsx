@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ReportButton } from "@/components/ReportButton";
 import { formatWhen } from "@/components/feed/RideCard";
 import { personName } from "@/components/ride/shared";
 import { fetchPerson, loadChat, sendMessage, subscribeToChat, type ChatRoom } from "@/lib/chat";
@@ -96,6 +97,9 @@ export default function ChatPage() {
               {formatWhen(room.ride.depart_at, room.ride.flexible_mins)} ·{" "}
               <span className="font-serif italic">private to the host and accepted riders</span>
             </p>
+            {room.allowed && (
+              <ReportButton rideId={room.ride.id} context="chat" subject="this chat" className="mt-1 !text-[13px]" />
+            )}
           </>
         )}
       </header>

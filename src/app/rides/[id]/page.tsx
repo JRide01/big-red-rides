@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppPage } from "@/components/BottomNav";
+import { ReportButton } from "@/components/ReportButton";
+import { ShareButton } from "@/components/ShareButton";
 import { Comments } from "@/components/ride/Comments";
 import { HostPanel } from "@/components/ride/HostPanel";
 import { JoinPanel } from "@/components/ride/JoinPanel";
@@ -62,9 +64,36 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
   const departed = new Date(ride.depart_at).getTime() < Date.now();
   const badge =
     ride.status === "cancelled" ? "Cancelled" : departed ? "Departed" : ride.status === "full" ? "Full" : null;
+  const when = formatWhen(ride.depart_at, ride.flexible_mins);
+  const shareText =
+    ride.kind === "request"
+      ? `Can anyone give a ride to ${ride.destination}? ${when}.`
+      : ride.kind === "split"
+        ? `Splitting an Uber to ${ride.destination}, ${when}. Want in?`
+        : `Ride to ${ride.destination}, ${when}. Seats open.`;
+  const shareable = isSupabaseConfigured && ride.status === "open" && !departed;
+
+  // Arriving straight from the Post form: nudge the host to share it.
+  const [justPosted, setJustPosted] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      setJustPosted(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
 
   return (
     <>
+      {justPosted && shareable && (
+        <div className="mt-4 border-l-4 border-gold bg-white p-4">
+          <p>
+            <strong className="text-ink">Your ride is posted.</strong> Share it in a group chat so people can find it.
+          </p>
+          <div className="mt-3">
+            <ShareButton path={`/rides/${ride.id}`} title="Big Red Rides" text={shareText} variant="solid" label="Share this ride" />
+          </div>
+        </div>
+      )}
       <header className="mt-4">
         <div className="flex items-center gap-2 font-[family-name:var(--nf-display)] text-[13px] font-semibold uppercase tracking-[0.12em]">
           <span className={style.label}>{KIND_LABELS[ride.kind]}</span>
@@ -73,7 +102,10 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
           {badge && <span className="btn ml-auto bg-ink px-2 py-0.5 text-[12px] text-white">{badge}</span>}
         </div>
         <h1 className="display mt-2 text-[40px] text-brand">{ride.destination}</h1>
-        <p className="mt-1 font-serif italic">from {ride.origin}</p>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <p className="font-serif italic">from {ride.origin}</p>
+          {shareable && <ShareButton path={`/rides/${ride.id}`} title="Big Red Rides" text={shareText} />}
+        </div>
       </header>
 
       <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-line shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
@@ -100,6 +132,15 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
           (isHost ? <HostPanel detail={detail} onChange={onChange} /> : <JoinPanel detail={detail} onChange={onChange} />)}
         {isSupabaseConfigured && <Comments detail={detail} onChange={onChange} />}
       </div>
+
+      {isSupabaseConfigured && (
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-4">
+          <Link href="/safety" className="text-[14px] text-[#777] underline underline-offset-4 hover:text-brand-dark">
+            Safety guidelines
+          </Link>
+          {!isHost && <ReportButton rideId={ride.id} reportedUserId={ride.host_id} context="ride" subject="this ride" />}
+        </footer>
+      )}
     </>
   );
 }

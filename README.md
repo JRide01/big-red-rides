@@ -5,6 +5,7 @@ Carpools, airport runs and Uber splits, only for Denison students.
 - **Live app:** https://big-red-rides.vercel.app
 - **Test it out (sample data, no account needed):** https://big-red-rides.vercel.app/try
 - **How it works (public page):** https://big-red-rides.vercel.app/about
+- **Safety and community guidelines:** https://big-red-rides.vercel.app/safety
 - **Full plan, database design, roadmap, mobile app plan:** [PLAN.md](PLAN.md)
 
 ## What it does
@@ -17,7 +18,7 @@ Carpools, airport runs and Uber splits, only for Denison students.
 | **Chats** | Private live group chat for each ride's host and accepted riders |
 | **Profile** | Name, class year, password, install-as-app instructions |
 
-Each ride page has the details, **Request to join** (or **Offer to drive**), the host's **Accept / Decline**, public questions, and the link to the group chat. Hosts and riders get email updates.
+Each ride page has the details, **Share**, **Request to join** (or **Offer to drive**), the host's **Accept / Decline**, public questions, **Report**, and the link to the group chat. Hosts and riders get email updates, and admins review every report at `/admin`.
 
 ## Built with
 
@@ -39,7 +40,7 @@ With no Supabase keys the app runs in **demo mode** (sample rides, no login). Se
 
 ```
 src/app/            pages: / (feed), /rides/[id], /rides/[id]/chat, /post, /my-rides,
-                    /chats, /profile, /login, /onboarding, /about, /try, /api/notify
+                    /chats, /profile, /login, /onboarding, /about, /try, /safety, /admin, /api/notify
 src/components/     UI pieces (BottomNav, feed cards, ride panels, …)
 src/lib/            data access (Supabase queries), email, types
 supabase/migrations SQL for tables and security rules; run in order

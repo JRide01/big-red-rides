@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Wordmark } from "@/components/Wordmark";
@@ -39,7 +40,8 @@ export default function OnboardingPage() {
           .eq("id", user.id);
         if (error) throw error;
       }
-      router.replace("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -89,6 +91,21 @@ export default function OnboardingPage() {
         <PrimaryButton busy={busy} busyText="Saving…">
           Find rides →
         </PrimaryButton>
+        <p className="text-center text-[14px]">
+          By continuing you confirm you&apos;re 18 or older and agree to the{" "}
+          <Link href="/terms" className="font-semibold text-brand-dark underline">
+            Terms of Service
+          </Link>
+          ,{" "}
+          <Link href="/privacy" className="font-semibold text-brand-dark underline">
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link href="/safety" className="font-semibold text-brand-dark underline">
+            safety guidelines
+          </Link>
+          .
+        </p>
       </form>
 
       <div aria-live="polite" className="mt-4 min-h-6 text-[15px]">

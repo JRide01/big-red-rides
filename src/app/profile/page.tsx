@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AppPage } from "@/components/BottomNav";
+import Link from "next/link";
 import { InstallHelp } from "@/components/InstallHelp";
+import { amIAdmin } from "@/lib/reports";
 import { inputClass, labelClass } from "@/components/ui";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -20,6 +22,7 @@ export default function ProfilePage() {
   const [name, setName] = useState("");
   const [classYear, setClassYear] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [admin, setAdmin] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileStatus, setProfileStatus] = useState<Status>(null);
 
@@ -39,6 +42,7 @@ export default function ProfilePage() {
       setName(p?.full_name ?? "");
       setClassYear(p?.class_year ?? null);
       setLoaded(true);
+      amIAdmin().then(setAdmin);
     });
   }, [router]);
 
@@ -135,7 +139,10 @@ export default function ProfilePage() {
 
             <form onSubmit={savePassword} className="space-y-3 border-t border-line pt-6" noValidate>
               <h2 className="display text-[24px] text-ink">Password</h2>
-              <p className="text-[15px]">Set a new password for signing in. At least 8 characters.</p>
+              <p className="text-[15px]">
+                Set a new password for signing in, at least 8 characters.{" "}
+                <strong className="text-ink">Don&apos;t reuse your Denison password</strong>: this account is separate from Denison&apos;s.
+              </p>
               <input
                 type="password"
                 autoComplete="new-password"
@@ -157,6 +164,26 @@ export default function ProfilePage() {
               </div>
             </form>
 
+            <nav aria-label="More" className="border-t border-line pt-6">
+              <h2 className="display text-[24px] text-ink">More</h2>
+              <ul className="mt-2 divide-y divide-line border-y border-line">
+                {[
+                  { href: "/safety", label: "Safety and community guidelines" },
+                  { href: "/terms", label: "Terms of Service" },
+                  { href: "/privacy", label: "Privacy Policy" },
+                  { href: "/about", label: "How Big Red Rides works" },
+                  ...(admin ? [{ href: "/admin", label: "Admin: review reports" }] : []),
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="flex items-center justify-between py-3 text-[17px] text-ink hover:text-brand">
+                      {l.label}
+                      <span aria-hidden className="text-brand">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
             <InstallHelp />
 
             <div className="border-t border-line pt-6">
@@ -167,6 +194,10 @@ export default function ProfilePage() {
               >
                 Sign out
               </button>
+              <p className="mt-6 text-center text-[13px] leading-snug text-[#777]">
+                Big Red Rides is an independent student project, not affiliated with or endorsed by Denison University.
+                Rides are arranged between students at their own risk.
+              </p>
             </div>
           </div>
         )}

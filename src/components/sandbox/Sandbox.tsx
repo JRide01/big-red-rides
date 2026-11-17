@@ -3,6 +3,7 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { FilterBar } from "@/components/feed/FilterBar";
 import { KIND_STYLES, RideCard, formatWhen, priceLine, seatsLine } from "@/components/feed/RideCard";
+import { RideList } from "@/components/feed/RideList";
 import { Wordmark } from "@/components/Wordmark";
 import { SAMPLE_PEOPLE, SAMPLE_RIDES } from "@/lib/sample-rides";
 import { CATEGORY_LABELS, KIND_LABELS, type FeedFilters, type Ride, type RideCategory, type RideKind } from "@/lib/types";
@@ -272,15 +273,18 @@ export function Sandbox({
           <FilterBar filters={filters} onChange={updateFilters} />
         </div>
         <div className="space-y-3 px-4 py-4">
-          {visible.map((r) => (
-            <RideCard
-              key={r.id}
-              ride={r}
-              isMine={mine.includes(r.id)}
-              badge={joins[r.id] ? (joins[r.id].status === "accepted" ? "Going" : "Requested") : undefined}
-              onSelect={() => openRide(r.id)}
-            />
-          ))}
+          <RideList
+            rides={visible}
+            render={(r) => (
+              <RideCard
+                key={r.id}
+                ride={r}
+                isMine={mine.includes(r.id)}
+                badge={joins[r.id] ? (joins[r.id].status === "accepted" ? "Going" : "Requested") : undefined}
+                onSelect={() => openRide(r.id)}
+              />
+            )}
+          />
           {visible.length === 0 && (
             <div className="py-10 text-center">
               <p className="display text-[26px] text-ink">No rides match</p>
