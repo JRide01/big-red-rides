@@ -5,6 +5,7 @@ import { FilterBar } from "@/components/feed/FilterBar";
 import { KIND_STYLES, RideCard, formatWhen, priceLine, seatsLine } from "@/components/feed/RideCard";
 import { RideList } from "@/components/feed/RideList";
 import { Wordmark } from "@/components/Wordmark";
+import { QUICK_PLACES } from "@/lib/places";
 import { SAMPLE_PEOPLE, SAMPLE_RIDES } from "@/lib/sample-rides";
 import { CATEGORY_LABELS, KIND_LABELS, type FeedFilters, type Ride, type RideCategory, type RideKind } from "@/lib/types";
 
@@ -647,12 +648,8 @@ function Chat({ ride, messages, onBack, onSend }: { ride: Ride; messages: Messag
   );
 }
 
-const QUICK: { label: string; destination: string; category: RideCategory }[] = [
-  { label: "CMH Airport", destination: "CMH – John Glenn Airport", category: "airport" },
-  { label: "Columbus / OSU", destination: "Ohio State (Columbus)", category: "weekend" },
-  { label: "Easton", destination: "Easton Town Center", category: "local" },
-  { label: "Kroger Newark", destination: "Kroger – Newark", category: "local" },
-];
+// The phone mockup is small, so it shows the nearby picks plus Cleveland.
+const QUICK = QUICK_PLACES.slice(0, 6);
 
 const WHEN = [
   { label: "Tomorrow, 8 AM", days: 1, hour: 8 },

@@ -4,6 +4,7 @@ import { AppPage } from "@/components/BottomNav";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PrimaryButton, inputClass, labelClass } from "@/components/ui";
+import { QUICK_PLACES } from "@/lib/places";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { CATEGORY_LABELS, type RideCategory, type RideKind } from "@/lib/types";
 
@@ -11,14 +12,6 @@ const KINDS: { value: RideKind; label: string; hint: string }[] = [
   { value: "offer", label: "Offer", hint: "I'm driving and have empty seats." },
   { value: "request", label: "Request", hint: "I need a ride somewhere." },
   { value: "split", label: "Split Uber", hint: "I'm booking an Uber/Lyft and want people to split it." },
-];
-
-// One-tap destinations that also set the category.
-const QUICK_PICKS: { label: string; destination: string; category: RideCategory }[] = [
-  { label: "CMH Airport", destination: "CMH – John Glenn Airport", category: "airport" },
-  { label: "Columbus / OSU", destination: "Ohio State (Columbus)", category: "weekend" },
-  { label: "Easton", destination: "Easton Town Center", category: "local" },
-  { label: "Kroger Newark", destination: "Kroger – Newark", category: "local" },
 ];
 
 const FLEX_OPTIONS = [
@@ -192,7 +185,7 @@ export default function PostRidePage() {
             />
           </label>
           <div className="flex flex-wrap gap-2">
-            {QUICK_PICKS.map((q) => (
+            {QUICK_PLACES.map((q) => (
               <button
                 key={q.label}
                 type="button"
