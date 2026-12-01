@@ -28,6 +28,16 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [unconfirmed, setUnconfirmed] = useState(false);
+  // Set after sign-up (or a resend): shows the "Check your email" screen instead of the form.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  // Countdown so people can't hammer "Resend" (Supabase limits it anyway).
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
 
   const isSignup = mode === "signup";
 
@@ -35,12 +45,14 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "signup") setMode("signup");
+    // Local preview of the "Check your email" screen (npm run dev only).
+    if (process.env.NODE_ENV === "development" && params.get("preview") === "check-email") setSentTo("example_s1@denison.edu");
     const err = params.get("error");
     if (err === "link") setError("That email link has expired or was already used. Sign in below, or request a new one.");
   }, []);
 
   async function resendConfirmation() {
-    const clean = email.trim().toLowerCase();
+    const clean = sentTo ?? email.trim().toLowerCase();
     setBusy(true);
     const { error } = await createClient().auth.resend({
       type: "signup",
@@ -51,7 +63,9 @@ export default function LoginPage() {
     if (error) return setError(friendlyAuthError(error.message));
     setUnconfirmed(false);
     setError(null);
-    setNotice(`Sent! Check ${clean} for a new confirmation link (and your spam folder), then sign in here.`);
+    setNotice(sentTo ? "Sent again. Give it a minute and check Spam too." : null);
+    setSentTo(clean);
+    setCooldown(60);
   }
 
   async function forgotPassword() {
@@ -130,9 +144,10 @@ export default function LoginPage() {
         if (data.session && data.user) {
           await goAfterSignIn(data.user.id);
         } else {
-          // Supabase's "Confirm email" setting is on: they confirm, then sign in.
-          setNotice(`Almost done! We emailed ${clean} a link to confirm your account. Open it on any device and you're in. (Check spam if it's not there in a minute.)`);
-          setMode("signin");
+          // Supabase's "Confirm email" setting is on: show the "Check your email" screen.
+          setSentTo(clean);
+          setCooldown(60);
+          setNotice(null);
           setPassword("");
           setBusy(false);
         }
@@ -157,11 +172,15 @@ export default function LoginPage() {
           </Link>
         </div>
         <div className="md:my-auto md:max-w-xl">
-          <h1 key={mode} className="display rise mt-7 text-[44px] leading-[0.92] md:text-[88px]">
-            {isSignup ? "Create your account." : "Welcome back."}
+          <h1 key={sentTo ? "sent" : mode} className="display rise mt-7 text-[44px] leading-[0.92] md:text-[88px]">
+            {sentTo ? "Check your email." : isSignup ? "Create your account." : "Welcome back."}
           </h1>
           <p className="mt-2 font-serif text-[17px] italic text-white/90 md:mt-5 md:text-[22px]">
-            {isSignup ? "Takes about a minute. Denison students only." : "Sign in to find or offer a ride."}
+            {sentTo
+              ? "One last step: confirm your Denison email."
+              : isSignup
+                ? "Takes about a minute. Denison students only."
+                : "Sign in to find or offer a ride."}
           </p>
           <ul className="mt-10 hidden space-y-4 text-[18px] md:block">
             {[
@@ -189,6 +208,97 @@ export default function LoginPage() {
           </p>
         )}
 
+        {sentTo ? (
+          <section aria-live="polite" className="rise">
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-white">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </span>
+              <p className="text-[15px] leading-snug">
+                We sent a confirmation link to
+                <b className="mt-0.5 block break-all text-[18px] text-ink">{sentTo}</b>
+              </p>
+            </div>
+
+            <p className="mt-5 border-l-4 border-brand bg-white p-3 text-[15px] leading-snug">
+              <b className="text-ink">Your account isn&apos;t active yet.</b> You don&apos;t need to sign in again. Just tap the
+              link in the email.
+            </p>
+
+            <ol className="mt-5 space-y-3 text-[16px]">
+              {[
+                <>Open your <b className="text-ink">Denison email</b>.</>,
+                <>Find <b className="text-ink">&ldquo;Confirm your Big Red Rides account&rdquo;</b> from Big Red Rides.</>,
+                <>Tap <b className="text-ink">Confirm my account</b>. You&apos;ll be signed in automatically, on any device.</>,
+              ].map((step, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="display flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-brand text-[15px] text-brand">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5 leading-snug">{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-5 rounded-[3px] border border-gold bg-[#fff8e1] p-3 text-[15px] leading-snug">
+              <b className="text-ink">Don&apos;t see it?</b> It can take a minute or two. Check your <b className="text-ink">Spam</b>{" "}
+              folder, or search your email for &ldquo;Big Red Rides&rdquo;. If it&apos;s in Spam, mark it{" "}
+              <b className="text-ink">Not spam</b> so ride updates reach you too.
+            </div>
+
+            <a
+              href="https://mail.google.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn mt-5 flex w-full items-center justify-center bg-brand py-3.5 text-[18px] text-white hover:bg-brand-dark"
+            >
+              Open my email →
+            </a>
+            <button
+              type="button"
+              onClick={resendConfirmation}
+              disabled={busy || cooldown > 0}
+              className="btn mt-2.5 w-full border-2 border-ink bg-white py-3 text-[16px] text-ink hover:bg-[#f7f5f3] disabled:border-[#bbb] disabled:text-[#888]"
+            >
+              {cooldown > 0 ? `Resend email in ${cooldown}s` : busy ? "Sending…" : "Resend the email"}
+            </button>
+            {(notice || error) && (
+              <p className={`mt-3 border-l-4 bg-white p-3 text-[15px] ${error ? "border-brand text-brand-dark" : "border-gold"}`}>
+                {error ?? notice}
+              </p>
+            )}
+            <div className="mt-4 flex justify-between gap-3 text-[15px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setSentTo(null);
+                  setMode("signup");
+                  setNotice(null);
+                  setError(null);
+                }}
+                className="text-brand-dark underline underline-offset-4"
+              >
+                Wrong email? Start over
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSentTo(null);
+                  setMode("signin");
+                  setNotice(null);
+                  setError(null);
+                }}
+                className="text-brand-dark underline underline-offset-4"
+              >
+                Already confirmed? Sign in
+              </button>
+            </div>
+          </section>
+        ) : (
+        <>
         <div role="tablist" className="mb-5 grid grid-cols-2 border-b border-line">
           {(["signin", "signup"] as const).map((m) => (
             <button
@@ -360,20 +470,26 @@ export default function LoginPage() {
           )}
           {!error && notice && <p className="border-l-4 border-gold bg-white p-3">{notice}</p>}
         </div>
+        </>
+        )}
 
         <div className="mt-auto pt-5 text-center md:mt-8">
-          <div className="border-t border-line pt-4">
-            <p className="text-[15px]">Just looking?</p>
-            <Link
-              href="/try"
-              className="btn mt-2 flex items-center justify-center gap-2 bg-gold py-3.5 text-[18px] text-ink hover:bg-[#d89d00]"
-            >
-              Test it out, no account needed →
-            </Link>
-          </div>
-          <Link href="/about" className="btn mt-4 inline-block text-[15px] text-brand-dark underline-offset-4 hover:underline">
-            How it works →
-          </Link>
+          {!sentTo && (
+            <>
+              <div className="border-t border-line pt-4">
+                <p className="text-[15px]">Just looking?</p>
+                <Link
+                  href="/try"
+                  className="btn mt-2 flex items-center justify-center gap-2 bg-gold py-3.5 text-[18px] text-ink hover:bg-[#d89d00]"
+                >
+                  Test it out, no account needed →
+                </Link>
+              </div>
+              <Link href="/about" className="btn mt-4 inline-block text-[15px] text-brand-dark underline-offset-4 hover:underline">
+                How it works →
+              </Link>
+            </>
+          )}
           <p className="mt-3 text-[13px] leading-snug text-[#666]">
             Big Red Rides is an independent student project, not affiliated with or endorsed by Denison University.{" "}
             <Link href="/terms" className="underline">Terms</Link> · <Link href="/privacy" className="underline">Privacy</Link> ·{" "}
