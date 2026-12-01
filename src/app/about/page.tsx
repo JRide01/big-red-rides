@@ -189,7 +189,7 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
         <SectionTitle eyebrow="Roadmap">From prototype to the App Store.</SectionTitle>
         <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
-          <Stage when="Now" title="Web app" items={["Live at big-red-rides.vercel.app", "Installs on any phone", "Posting, joining, chat and email updates"]} />
+          <Stage when="Now" title="Web app" items={["Live at bigredrides.app", "Installs on any phone", "Posting, joining, chat and email updates"]} />
           <Stage when="Next" title="Campus launch" items={["Sign in with Denison SSO and Duo", "Push notifications", "Pilot before Thanksgiving and winter break"]} />
           <Stage when="Later" title="Native apps" items={["iPhone and Android apps from the same code", "Ride reminders the night before", "Venmo handles for easy payback"]} last />
         </ol>

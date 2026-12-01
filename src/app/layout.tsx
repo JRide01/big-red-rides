@@ -23,7 +23,7 @@ const serif = Lora({
   style: ["normal", "italic"],
 });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://big-red-rides.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bigredrides.app";
 const DESCRIPTION = "Carpools, airport runs and Uber splits for Denison students. Find a ride off the Hill.";
 
 export const metadata: Metadata = {

@@ -169,7 +169,7 @@ If the app outgrows a web shell (offline use, maps, heavy animation), rebuild th
 - Swap the prototype password login for **Denison SSO + Duo** (see "Switching to Denison single sign-on").
 - Get Denison's OK to use the name and colours, or rebrand. The site currently says "A student project. Not an official Denison University service."
 
-## 6. Custom domain (planned: bigredrides.app)
+## 6. Custom domain: bigredrides.app (live since Dec 1, 2026)
 
 Checked on Nov 17, 2026: `bigredrides.com` is taken; `bigredrides.app`, `bigredrides.co`, `bigredride.com`, `rideoffthehill.com` and `granvillerides.com` were available.
 
@@ -183,3 +183,7 @@ Checked on Nov 17, 2026: `bigredrides.com` is taken; `bigredrides.app`, `bigredr
 - `/terms`, `/privacy` and `/safety` are public. New accounts must tick "I'm 18 or older and agree to the Terms and Privacy Policy"; the profile stores `terms_accepted_at` and `terms_version` (migration `0005`).
 - The site says on the login screen, Profile, How it works, Test it out and every legal page that Big Red Rides is independent of Denison University, and that the password should not be the Denison one.
 - **These terms were written without a lawyer.** They reduce risk but can't remove all liability (for example, courts may not enforce a release against gross negligence). Before a real launch: have a lawyer review them, and consider forming an LLC (Ohio filing fee is $99) so the app isn't run by you personally.
+
+### Keeping the free database awake
+
+Supabase's free plan pauses a project after about a week with no activity. A Vercel Cron Job (`vercel.json`) calls `/api/keepalive` once a day at 13:00 UTC; it makes one tiny read so the project never counts as idle. If the project ever does pause, resume it from the Supabase dashboard (free), or upgrade to Supabase Pro to remove pausing entirely.

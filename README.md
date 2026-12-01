@@ -2,10 +2,10 @@
 
 Carpools, airport runs and Uber splits, only for Denison students.
 
-- **Live app:** https://big-red-rides.vercel.app
-- **Test it out (sample data, no account needed):** https://big-red-rides.vercel.app/try
-- **How it works (public page):** https://big-red-rides.vercel.app/about
-- **Safety and community guidelines:** https://big-red-rides.vercel.app/safety
+- **Live app:** https://bigredrides.app
+- **Test it out (sample data, no account needed):** https://bigredrides.app/try
+- **How it works (public page):** https://bigredrides.app/about
+- **Safety and community guidelines:** https://bigredrides.app/safety
 - **Full plan, database design, roadmap, mobile app plan:** [PLAN.md](PLAN.md)
 
 ## What it does
