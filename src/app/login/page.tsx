@@ -32,7 +32,9 @@ export default function LoginPage() {
 
   // Coming back from an email link that didn't work (expired or already used).
   useEffect(() => {
-    const err = new URLSearchParams(window.location.search).get("error");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signup") setMode("signup");
+    const err = params.get("error");
     if (err === "link") setError("That email link has expired or was already used. Sign in below, or request a new one.");
   }, []);
 
@@ -128,14 +130,17 @@ export default function LoginPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper">
       <header className="bg-brand px-6 pb-6 pt-5 text-white">
-        <Wordmark size="lg" inverted />
-        <h1 className="display mt-6 text-[46px] leading-[0.9]">
-          Get off
-          <br />
-          the Hill.
+        <div className="flex items-center justify-between">
+          <Wordmark inverted />
+          <Link href="/welcome" className="btn text-[15px] text-white/85 underline-offset-4 hover:text-white hover:underline">
+            How it works
+          </Link>
+        </div>
+        <h1 key={mode} className="display rise mt-7 text-[44px] leading-[0.92]">
+          {isSignup ? "Create your account." : "Welcome back."}
         </h1>
-        <p className="mt-3 font-serif text-[17px] italic text-white/90">
-          Carpools, airport runs and Uber splits with other Denison students.
+        <p className="mt-2 font-serif text-[17px] italic text-white/90">
+          {isSignup ? "Takes about a minute. Denison students only." : "Sign in to find or offer a ride."}
         </p>
       </header>
 
@@ -213,6 +218,11 @@ export default function LoginPage() {
               placeholder="lastname_x1@denison.edu"
               className={inputClass}
             />
+            {isSignup && email.trim() !== "" && (
+              <span className={`mt-1.5 block text-[14px] ${isDenisonEmail(email.trim().toLowerCase()) ? "text-[#2e7d32]" : "text-[#777]"}`}>
+                {isDenisonEmail(email.trim().toLowerCase()) ? "✓ Denison email" : "Needs to end in @denison.edu"}
+              </span>
+            )}
           </label>
 
           <div>
@@ -236,6 +246,19 @@ export default function LoginPage() {
                 </button>
               </div>
             </label>
+            {isSignup && password !== "" && (
+              <div className="mt-2 flex items-center gap-2" aria-live="polite">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#ddd]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${password.length >= 12 ? "bg-[#2e7d32]" : password.length >= 8 ? "bg-gold" : "bg-brand"}`}
+                    style={{ width: `${Math.min(100, (password.length / 12) * 100)}%` }}
+                  />
+                </div>
+                <span className="w-[92px] text-right text-[13px]">
+                  {password.length >= 12 ? "Strong" : password.length >= 8 ? "Good" : `${8 - password.length} more`}
+                </span>
+              </div>
+            )}
             <p className="mt-1.5 flex gap-2 text-[14px] leading-snug">
               <span aria-hidden className="text-brand">●</span>
               <span>

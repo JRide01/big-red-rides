@@ -1,11 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { INTRO_COOKIE } from "@/lib/intro";
 
 // /api routes check sign-in themselves (with the caller's token), so they
 // answer 401 instead of being redirected to the login page.
 // /about is the public "how it works" page; the others are files phones and
 // link previews fetch without being signed in.
-const PUBLIC_PATHS = ["/login", "/auth", "/api", "/about", "/try", "/safety", "/terms", "/privacy", "/opengraph-image", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/welcome", "/login", "/auth", "/api", "/about", "/try", "/safety", "/terms", "/privacy", "/opengraph-image", "/manifest.webmanifest"];
 
 export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,14 +36,24 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
+  // First visit: show the intro screens before the sign-in page.
+  // (Skipped when coming back from an email link that failed.)
+  const seenIntro = request.cookies.has(INTRO_COOKIE);
+  if (!user && !seenIntro && path === "/login" && !request.nextUrl.searchParams.has("error")) {
+    const to = request.nextUrl.clone();
+    to.pathname = "/welcome";
+    to.searchParams.delete("mode");
+    return NextResponse.redirect(to);
+  }
+
   if (!user && !isPublic) {
     const to = request.nextUrl.clone();
-    to.pathname = "/login";
+    to.pathname = seenIntro ? "/login" : "/welcome";
     // Come back here after signing in (e.g. a ride link shared in a group chat).
     to.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(to);
   }
-  if (user && path === "/login") {
+  if (user && (path === "/login" || path === "/welcome")) {
     // Already signed in: go where they were heading, or home.
     const next = request.nextUrl.searchParams.get("next");
     const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
