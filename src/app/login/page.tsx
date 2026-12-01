@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TERMS_VERSION } from "@/components/LegalPage";
 import { Wordmark } from "@/components/Wordmark";
 import { PrimaryButton, inputClass, labelClass } from "@/components/ui";
@@ -29,6 +29,27 @@ export default function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const isSignup = mode === "signup";
+
+  // Coming back from an email link that didn't work (expired or already used).
+  useEffect(() => {
+    const err = new URLSearchParams(window.location.search).get("error");
+    if (err === "link") setError("That email link has expired or was already used. Sign in below, or request a new one.");
+  }, []);
+
+  async function forgotPassword() {
+    setError(null);
+    setNotice(null);
+    const clean = email.trim().toLowerCase();
+    if (!isDenisonEmail(clean)) return setError("Type your @denison.edu email above, then tap \"Forgot password?\" again.");
+    if (!isSupabaseConfigured) return setNotice("Demo mode: no email is sent.");
+    setBusy(true);
+    const { error } = await createClient().auth.resetPasswordForEmail(clean, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setBusy(false);
+    if (error) return setError(friendlyAuthError(error.message));
+    setNotice(`If ${clean} has an account, we just emailed it a link to set a new password. Check spam too.`);
+  }
 
   function nextPath() {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -92,7 +113,7 @@ export default function LoginPage() {
           await goAfterSignIn(data.user.id);
         } else {
           // Supabase's "Confirm email" setting is on: they confirm, then sign in.
-          setNotice(`Almost done! We emailed ${clean} a link to confirm your account. Click it, then sign in here.`);
+          setNotice(`Almost done! We emailed ${clean} a link to confirm your account. Open it on any device and you're in. (Check spam if it's not there in a minute.)`);
           setMode("signin");
           setPassword("");
           setBusy(false);
@@ -222,6 +243,16 @@ export default function LoginPage() {
                 {isSignup ? "Pick a new password, not your Denison one." : "Use the password you made for Big Red Rides."}
               </span>
             </p>
+            {!isSignup && (
+              <button
+                type="button"
+                onClick={forgotPassword}
+                disabled={busy}
+                className="mt-2 text-[15px] font-semibold text-brand-dark underline underline-offset-4"
+              >
+                Forgot password?
+              </button>
+            )}
           </div>
 
           {isSignup && (

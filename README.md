@@ -48,3 +48,9 @@ scripts/            icon generator
 ```
 
 *A student project. Not an official Denison University service.*
+
+## Posters
+
+Printable US Letter posters with a QR code to bigredrides.app live in `posters/`
+(PDFs ready to print). To change the wording or design, edit
+`scripts/make-posters.mjs`, then run `node scripts/make-posters.mjs --pdf`.
