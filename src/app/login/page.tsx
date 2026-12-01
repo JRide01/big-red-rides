@@ -27,6 +27,7 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState(false);
 
   const isSignup = mode === "signup";
 
@@ -37,6 +38,21 @@ export default function LoginPage() {
     const err = params.get("error");
     if (err === "link") setError("That email link has expired or was already used. Sign in below, or request a new one.");
   }, []);
+
+  async function resendConfirmation() {
+    const clean = email.trim().toLowerCase();
+    setBusy(true);
+    const { error } = await createClient().auth.resend({
+      type: "signup",
+      email: clean,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setBusy(false);
+    if (error) return setError(friendlyAuthError(error.message));
+    setUnconfirmed(false);
+    setError(null);
+    setNotice(`Sent! Check ${clean} for a new confirmation link (and your spam folder), then sign in here.`);
+  }
 
   async function forgotPassword() {
     setError(null);
@@ -122,7 +138,10 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setError(friendlyAuthError((err as Error).message));
+      const message = (err as Error).message;
+      // Signed up but never got (or clicked) the confirmation email: offer to send it again.
+      setUnconfirmed(/email not confirmed/i.test(message));
+      setError(friendlyAuthError(message));
       setBusy(false);
     }
   }
@@ -324,7 +343,21 @@ export default function LoginPage() {
         </form>
 
         <div aria-live="polite" className="mt-4 min-h-6 text-[15px]">
-          {error && <p className="border-l-4 border-brand bg-white p-3 text-brand-dark">{error}</p>}
+          {error && (
+            <div className="border-l-4 border-brand bg-white p-3 text-brand-dark">
+              <p>{error}</p>
+              {unconfirmed && (
+                <button
+                  type="button"
+                  onClick={resendConfirmation}
+                  disabled={busy}
+                  className="btn mt-2 bg-brand px-3 py-2 text-[14px] text-white hover:bg-brand-dark disabled:opacity-60"
+                >
+                  Resend confirmation email
+                </button>
+              )}
+            </div>
+          )}
           {!error && notice && <p className="border-l-4 border-gold bg-white p-3">{notice}</p>}
         </div>
 
