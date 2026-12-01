@@ -12,7 +12,16 @@ export function dayLabel(iso: string) {
 }
 
 /** Rides (already sorted by departure) grouped under day headings. */
-export function RideList({ rides, render }: { rides: Ride[]; render: (ride: Ride) => React.ReactNode }) {
+export function RideList({
+  rides,
+  render,
+  columns = false,
+}: {
+  rides: Ride[];
+  render: (ride: Ride) => React.ReactNode;
+  /** Flow the day groups into 2–3 columns on wider screens (the main feed). */
+  columns?: boolean;
+}) {
   const groups: { label: string; rides: Ride[] }[] = [];
   for (const ride of rides) {
     const label = dayLabel(ride.depart_at);
@@ -22,9 +31,10 @@ export function RideList({ rides, render }: { rides: Ride[]; render: (ride: Ride
   }
 
   return (
-    <div className="space-y-6">
+    // `columns`: day groups flow into newspaper-style columns on wide screens.
+    <div className={columns ? "space-y-6 md:columns-2 md:gap-5 md:space-y-0 xl:columns-3" : "space-y-6"}>
       {groups.map((g) => (
-        <section key={g.label} aria-label={g.label} className="rise">
+        <section key={g.label} aria-label={g.label} className={`rise ${columns ? "md:mb-6 md:break-inside-avoid" : ""}`}>
           <h2 className="mb-2 flex items-center gap-3 font-[family-name:var(--nf-display)] text-[14px] font-semibold uppercase tracking-[0.16em] text-ink">
             {g.label}
             <span aria-hidden className="h-px flex-1 bg-line" />

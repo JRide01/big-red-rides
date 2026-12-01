@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { TopNav } from "@/components/BottomNav";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ReportButton } from "@/components/ReportButton";
@@ -85,7 +86,9 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-paper">
+    <>
+    <TopNav />
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-paper md:h-[calc(100dvh-4rem)] md:max-w-3xl md:border-x md:border-line">
       <header className="border-b border-line bg-paper px-4 pb-3 pt-4">
         <Link href={`/rides/${id}`} className="btn text-[14px] text-brand-dark">
           ← Ride details
@@ -194,5 +197,6 @@ export default function ChatPage() {
         </>
       )}
     </div>
+    </>
   );
 }

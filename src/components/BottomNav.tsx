@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Wordmark } from "./Wordmark";
 
 /** Simple line icons (24×24, currentColor) so the nav needs no icon library. */
 const icons = {
@@ -48,7 +49,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-20 border-t md:hidden border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5 items-end">
         {TABS.map((tab, i) =>
@@ -87,11 +88,57 @@ export function BottomNav() {
   );
 }
 
-/** Page wrapper: centered phone-width column with room for the tab bar. */
-export function AppPage({ children }: { children: React.ReactNode }) {
+/** Laptop/desktop header: logo, the same tabs as text links, and a Post button. Hidden on phones. */
+export function TopNav() {
+  const path = usePathname();
+  return (
+    <header className="sticky top-0 z-30 hidden h-16 border-b border-line bg-white/95 backdrop-blur md:block">
+      <nav aria-label="Main" className="mx-auto flex h-full max-w-6xl items-center gap-8 px-8">
+        <Link href="/" aria-label="Big Red Rides home">
+          <Wordmark />
+        </Link>
+        <ul className="flex h-full items-stretch gap-1">
+          {TABS.filter((t) => t !== null).map((tab) => (
+            <li key={tab.href} className="flex">
+              <Link
+                href={tab.href}
+                aria-current={tab.match(path) ? "page" : undefined}
+                className={`flex items-center gap-2 border-b-[3px] px-3 pt-[3px] font-[family-name:var(--nf-display)] text-[15px] font-semibold uppercase tracking-[0.08em] ${
+                  tab.match(path) ? "border-brand text-brand" : "border-transparent text-[#666] hover:text-ink"
+                }`}
+              >
+                <Icon d={tab.icon} />
+                {tab.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/post"
+          aria-current={path.startsWith("/post") ? "page" : undefined}
+          className="btn ml-auto flex items-center gap-2 bg-brand px-5 py-2.5 text-[16px] text-white hover:bg-brand-dark"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Post a ride
+        </Link>
+      </nav>
+    </header>
+  );
+}
+
+/**
+ * Page wrapper. Phones: a single column with the tab bar at the bottom.
+ * Laptops: a top nav bar and a wider column (`wide` for the ride feed grid).
+ */
+export function AppPage({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
     <>
-      <div className="mx-auto min-h-dvh max-w-md bg-paper pb-28">{children}</div>
+      <TopNav />
+      <div className={`mx-auto min-h-dvh max-w-md bg-paper pb-28 md:min-h-[calc(100dvh-4rem)] md:px-4 md:pb-16 md:pt-4 ${wide ? "md:max-w-6xl" : "md:max-w-3xl"}`}>
+        {children}
+      </div>
       <BottomNav />
     </>
   );

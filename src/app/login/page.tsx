@@ -128,23 +128,41 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper">
-      <header className="bg-brand px-6 pb-6 pt-5 text-white">
+    // Phones: red header above the form. Laptops: red panel on the left, form on the right.
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper md:grid md:max-w-none md:grid-cols-[minmax(0,1fr)_minmax(460px,600px)]">
+      <header className="bg-brand px-6 pb-6 pt-5 text-white md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:px-14 md:pb-12 md:pt-10">
         <div className="flex items-center justify-between">
           <Wordmark inverted />
           <Link href="/welcome" className="btn text-[15px] text-white/85 underline-offset-4 hover:text-white hover:underline">
             How it works
           </Link>
         </div>
-        <h1 key={mode} className="display rise mt-7 text-[44px] leading-[0.92]">
-          {isSignup ? "Create your account." : "Welcome back."}
-        </h1>
-        <p className="mt-2 font-serif text-[17px] italic text-white/90">
-          {isSignup ? "Takes about a minute. Denison students only." : "Sign in to find or offer a ride."}
+        <div className="md:my-auto md:max-w-xl">
+          <h1 key={mode} className="display rise mt-7 text-[44px] leading-[0.92] md:text-[88px]">
+            {isSignup ? "Create your account." : "Welcome back."}
+          </h1>
+          <p className="mt-2 font-serif text-[17px] italic text-white/90 md:mt-5 md:text-[22px]">
+            {isSignup ? "Takes about a minute. Denison students only." : "Sign in to find or offer a ride."}
+          </p>
+          <ul className="mt-10 hidden space-y-4 text-[18px] md:block">
+            {[
+              ["Carpools", "Post your empty seats and choose who comes."],
+              ["Airport runs", "Find someone headed to CMH at the same time."],
+              ["Uber splits", "Fill the car and everyone pays their share."],
+            ].map(([t, d]) => (
+              <li key={t} className="flex gap-4 border-t border-white/25 pt-4">
+                <b className="display w-40 shrink-0 text-[24px] leading-none">{t}</b>
+                <span className="text-white/90">{d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="hidden text-[13px] text-white/70 md:block">
+          Independent student project, not affiliated with Denison University.
         </p>
       </header>
 
-      <main className="flex flex-1 flex-col px-6 pb-6 pt-5">
+      <main className="flex flex-1 flex-col px-6 pb-6 pt-5 md:mx-auto md:w-full md:max-w-[440px] md:justify-center md:py-12">
         {!isSupabaseConfigured && (
           <p className="mb-6 border-l-4 border-gold bg-white p-3 text-[15px]">
             <strong className="text-ink">Demo mode:</strong> Supabase isn&apos;t connected. Any Denison email and 8+
@@ -310,7 +328,7 @@ export default function LoginPage() {
           {!error && notice && <p className="border-l-4 border-gold bg-white p-3">{notice}</p>}
         </div>
 
-        <div className="mt-auto pt-5 text-center">
+        <div className="mt-auto pt-5 text-center md:mt-8">
           <div className="border-t border-line pt-4">
             <p className="text-[15px]">Just looking?</p>
             <Link

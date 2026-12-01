@@ -50,7 +50,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper px-6 pb-8 pt-6">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-paper px-6 pb-8 pt-6 md:justify-center md:py-16">
       <Wordmark />
       <h1 className="display mt-10 text-[46px] text-brand">Welcome aboard</h1>
       <p className="mt-2 font-serif italic">One quick step. This is what other students see on your rides.</p>

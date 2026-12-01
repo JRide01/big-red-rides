@@ -166,7 +166,7 @@ export default function WelcomePage() {
 
   return (
     <div
-      className={`mx-auto flex h-dvh max-w-md flex-col overflow-hidden transition-colors duration-300 ${dark ? "bg-brand text-white" : "bg-paper text-text"}`}
+      className={`min-h-dvh transition-colors duration-300 ${dark ? "bg-brand text-white" : "bg-paper text-text"}`}
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current == null) return;
@@ -175,7 +175,9 @@ export default function WelcomePage() {
         touchX.current = null;
       }}
     >
-      <header className="flex items-center justify-between px-6 pt-5">
+      {/* Phones: one column. Laptops: text on the left, picture on the right, centered on the screen. */}
+      <div className="relative mx-auto flex h-dvh max-w-md flex-col overflow-hidden md:max-w-6xl md:justify-center md:px-10">
+      <header className="flex items-center justify-between px-6 pt-5 md:absolute md:inset-x-10 md:top-0 md:px-4 md:pt-8">
         <Wordmark inverted={dark} />
         {index < last && (
           <button
@@ -189,7 +191,7 @@ export default function WelcomePage() {
       </header>
 
       {/* Slides sit side by side; the track slides left as you go. */}
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden md:h-[480px] md:flex-none">
         <div
           className="flex h-full transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${index * 100}%)` }}
@@ -199,29 +201,29 @@ export default function WelcomePage() {
               key={s.title}
               aria-hidden={i !== index}
               inert={i !== index}
-              className="flex h-full w-full shrink-0 flex-col overflow-y-auto px-6 pb-4 pt-6"
+              className="flex h-full w-full shrink-0 flex-col overflow-y-auto px-6 pb-4 pt-6 md:flex-row md:items-center md:gap-20 md:overflow-visible md:px-4 md:py-0"
             >
               <div
-                className={`pointer-events-none ${s.textFirst ? "order-last mt-4" : "flex min-h-[230px] flex-1 items-center justify-center"}`}
+                className={`pointer-events-none md:order-last md:mt-0 md:flex md:flex-1 md:items-center md:justify-center ${s.textFirst ? "order-last mt-4" : "flex min-h-[230px] flex-1 items-center justify-center"}`}
               >
-                <div className="w-full">{s.art}</div>
+                <div className="w-full md:max-w-[440px]">{s.art}</div>
               </div>
-              <div className={s.textFirst ? "" : "pt-6"}>
+              <div className={`md:w-[460px] md:shrink-0 md:pt-0 ${s.textFirst ? "" : "pt-6"}`}>
                 {s.eyebrow && (
                   <p className="font-display text-[15px] font-semibold uppercase tracking-[0.14em] text-brand">{s.eyebrow}</p>
                 )}
-                <h1 className={`display mt-1 leading-[0.92] ${s.dark ? "text-[54px] text-white" : "text-[42px] text-ink"}`}>
+                <h1 className={`display mt-1 leading-[0.92] ${s.dark ? "text-[54px] text-white md:text-[96px]" : "text-[42px] text-ink md:text-[64px]"}`}>
                   {s.title}
                 </h1>
-                <p className={`mt-3 text-[17px] leading-snug ${s.dark ? "font-serif italic text-white/90" : ""}`}>{s.body}</p>
+                <p className={`mt-3 text-[17px] leading-snug md:mt-5 md:text-[20px] ${s.dark ? "font-serif italic text-white/90" : ""}`}>{s.body}</p>
               </div>
             </section>
           ))}
         </div>
       </div>
 
-      <footer className="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3">
-        <div className="mb-4 flex justify-center gap-2" role="tablist" aria-label="Intro screens">
+      <footer className="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 md:w-[492px] md:px-4 md:pb-0 md:pt-8">
+        <div className="mb-4 flex justify-center gap-2 md:justify-start" role="tablist" aria-label="Intro screens">
           {slides.map((s, i) => (
             <button
               key={s.title}
@@ -270,11 +272,12 @@ export default function WelcomePage() {
             </button>
           </div>
         )}
-        <p className={`mt-3 text-center text-[12px] leading-snug ${dark ? "text-white/70" : "text-[#777]"}`}>
+        <p className={`mt-3 text-center text-[12px] leading-snug md:text-left ${dark ? "text-white/70" : "text-[#777]"}`}>
           Independent student project, not affiliated with Denison University.{" "}
           <Link href="/terms" className="underline">Terms</Link> · <Link href="/privacy" className="underline">Privacy</Link>
         </p>
       </footer>
+      </div>
     </div>
   );
 }
