@@ -1,14 +1,22 @@
 import nodemailer from "nodemailer";
 
-// Server-only. Sends through the same Gmail account Supabase uses for sign-in codes.
-const user = process.env.GMAIL_USER;
-const pass = process.env.GMAIL_APP_PASSWORD;
+// Server-only. Prefers Resend (mail from @bigredrides.app, which Denison's
+// email accepts); falls back to the old Gmail account if Resend isn't set up.
+const resendKey = process.env.RESEND_API_KEY;
+const gmailUser = process.env.GMAIL_USER;
+const gmailPass = process.env.GMAIL_APP_PASSWORD;
 
-export const isEmailConfigured = Boolean(user && pass);
+const FROM = resendKey
+  ? `"Big Red Rides" <${process.env.EMAIL_FROM ?? "rides@bigredrides.app"}>`
+  : `"Big Red Rides" <${gmailUser}>`;
 
-const transport = isEmailConfigured
-  ? nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } })
-  : null;
+export const isEmailConfigured = Boolean(resendKey || (gmailUser && gmailPass));
+
+const transport = resendKey
+  ? nodemailer.createTransport({ host: "smtp.resend.com", port: 465, secure: true, auth: { user: "resend", pass: resendKey } })
+  : gmailUser && gmailPass
+    ? nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: gmailUser, pass: gmailPass } })
+    : null;
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -29,6 +37,6 @@ export function renderEmail(opts: { heading: string; lines: string[]; buttonText
 
 export async function sendEmail(to: string | string[], subject: string, html: string, text: string) {
   if (!transport) return { skipped: true as const };
-  await transport.sendMail({ from: `"Big Red Rides" <${user}>`, to, subject, html, text });
+  await transport.sendMail({ from: FROM, replyTo: "ridesbigred@gmail.com", to, subject, html, text });
   return { skipped: false as const };
 }
