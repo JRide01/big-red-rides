@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { inputClass, labelClass } from "@/components/ui";
 import { requestToJoin, setMemberStatus, type RideDetail } from "@/lib/ride-detail";
-import { Notice, SectionTitle, SmallButton, personName } from "./shared";
+import { Notice, SectionTitle, SmallButton, personName, returnTripHref } from "./shared";
 
 /** What a non-host sees: request to join, or the status of their request. */
 export function JoinPanel({ detail, onChange }: { detail: RideDetail; onChange: () => void }) {
@@ -71,10 +71,13 @@ export function JoinPanel({ detail, onChange }: { detail: RideDetail; onChange: 
                 </a>
               </p>
             )}
-            <div className="mt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <SmallButton variant="outline" onClick={leave} disabled={busy}>
                 Leave this ride
               </SmallButton>
+              <Link href={returnTripHref(ride, "request")} className="text-[14px] font-semibold text-brand-dark underline">
+                Need a ride back? Post a request
+              </Link>
             </div>
           </Notice>
         )}
@@ -88,10 +91,27 @@ export function JoinPanel({ detail, onChange }: { detail: RideDetail; onChange: 
   }
 
   // Can't join.
-  if (ride.status === "cancelled") return <Notice tone="brand">This ride was cancelled by {hostName}.</Notice>;
+  const askInstead = (
+    <Link
+      href={`/post?${new URLSearchParams({ kind: "request", category: ride.category, from: ride.origin, to: ride.destination })}`}
+      className="mt-2 block font-semibold text-brand-dark underline"
+    >
+      Post a request for this trip so drivers can find you →
+    </Link>
+  );
+  if (ride.status === "cancelled")
+    return (
+      <Notice tone="brand">
+        This ride was cancelled by {hostName}.{!departed && !isRequestPost && askInstead}
+      </Notice>
+    );
   if (departed) return <Notice>This ride has already left.</Notice>;
   if (ride.status !== "open")
-    return <Notice>{isRequestPost ? `${hostName} already has a ride.` : "This ride is full."}</Notice>;
+    return (
+      <Notice>
+        {isRequestPost ? `${hostName} already has a ride.` : <>This ride is full.{askInstead}</>}
+      </Notice>
+    );
 
   // Request form.
   return (

@@ -49,3 +49,9 @@ export function SmallButton({
     </button>
   );
 }
+
+/** A Post form prefilled with the same trip, reversed. */
+export function returnTripHref(ride: { kind: string; category: string; origin: string; destination: string }, kind = ride.kind) {
+  const q = new URLSearchParams({ kind, category: ride.category, from: ride.destination, to: ride.origin });
+  return `/post?${q}`;
+}

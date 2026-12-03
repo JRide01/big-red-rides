@@ -16,9 +16,10 @@ export const runtime = "nodejs";
  *   decided    host accepted/declined rider  → email the rider
  *   left       rider withdrew / left         → email the host
  *   cancelled  host cancelled the ride       → email everyone who'd asked or joined
+ *   updated    host changed time or place    → email everyone who'd asked or joined
  *   reported   student filed a safety report → email the admin inbox
  */
-type Event = "requested" | "decided" | "left" | "cancelled" | "reported";
+type Event = "requested" | "decided" | "left" | "cancelled" | "updated" | "reported";
 const FRESH_MS = 3 * 60 * 1000;
 
 const fresh = (iso: string) => Date.now() - new Date(iso).getTime() < FRESH_MS;
@@ -70,6 +71,28 @@ export async function POST(req: NextRequest) {
       lines.push("Open the admin page to review it.");
       await send(process.env.GMAIL_USER!, `New safety report: ${reason}`, "New safety report", lines, "Review reports", origin, `${origin}/admin`);
       return NextResponse.json({ sent: true });
+    }
+
+    if (body.event === "updated") {
+      const { data: ride } = await supabase.from("rides").select("*").eq("id", body.id).maybeSingle();
+      if (!ride || ride.host_id !== me || ride.status === "cancelled" || !fresh(ride.updated_at)) return ignored();
+      const { data: members } = await supabase
+        .from("ride_members")
+        .select(`status, user:profiles(${person})`)
+        .eq("ride_id", ride.id)
+        .in("status", ["pending", "accepted"]);
+      const to = (members ?? [])
+        .map((m) => (m.user as unknown as { email: string | null } | null)?.email)
+        .filter((e): e is string => !!e);
+      if (to.length === 0) return ignored();
+      const lines = [
+        `The host changed the details of the ride to ${ride.destination}.`,
+        `Now leaving: ${formatWhen(ride.depart_at, ride.flexible_mins)}`,
+        `Pickup: ${ride.origin}`,
+        "If the new plan doesn't work for you, you can leave the ride from its page.",
+      ];
+      await send(to, `Changed: ride to ${ride.destination}`, "Ride details changed", lines, "View ride", origin, `${origin}/rides/${ride.id}`);
+      return NextResponse.json({ sent: true, count: to.length });
     }
 
     if (body.event === "cancelled") {

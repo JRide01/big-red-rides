@@ -56,7 +56,8 @@ function demoGuard() {
  * Ask the server to email whoever needs to know about a change we just made.
  * Fire-and-forget: a failed email never blocks or undoes the action itself.
  */
-async function notify(event: "requested" | "decided" | "left" | "cancelled", id: string) {
+/** Fire-and-forget email about a change the user just made (see /api/notify). */
+export async function notify(event: "requested" | "decided" | "left" | "cancelled" | "updated", id: string) {
   try {
     const { data } = await createClient().auth.getSession();
     const token = data.session?.access_token;

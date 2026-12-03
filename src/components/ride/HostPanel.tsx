@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cancelRide, setMemberStatus, type RideDetail } from "@/lib/ride-detail";
 import type { MemberStatus, RideMember } from "@/lib/types";
-import { Notice, SectionTitle, SmallButton, personName, timeAgo } from "./shared";
+import { Notice, SectionTitle, SmallButton, personName, returnTripHref, timeAgo } from "./shared";
 
 /** What the host sees: incoming requests to accept/decline, who's in, and cancel. */
 export function HostPanel({ detail, onChange }: { detail: RideDetail; onChange: () => void }) {
@@ -102,7 +102,24 @@ export function HostPanel({ detail, onChange }: { detail: RideDetail; onChange: 
         </div>
       )}
 
-      {error && <p className="border-l-4 border-brand bg-white p-3 text-[15px] text-brand-dark">{error}</p>}
+      {!cancelled && new Date(ride.depart_at).getTime() > Date.now() && (
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href={`/post?edit=${ride.id}`}
+            className="btn border-2 border-ink bg-white py-2.5 text-center text-[15px] text-ink hover:bg-[#f7f5f3]"
+          >
+            Edit details
+          </Link>
+          <Link
+            href={returnTripHref(ride)}
+            className="btn border-2 border-ink bg-white py-2.5 text-center text-[15px] text-ink hover:bg-[#f7f5f3]"
+          >
+            Post return trip
+          </Link>
+        </div>
+      )}
+
+            {error && <p className="border-l-4 border-brand bg-white p-3 text-[15px] text-brand-dark">{error}</p>}
 
       {!cancelled && (
         <div className="border-t border-line pt-4">

@@ -75,15 +75,22 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
 
   // Arriving straight from the Post form: nudge the host to share it.
   const [justPosted, setJustPosted] = useState(false);
+  const [justEdited, setJustEdited] = useState(false);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("new") === "1") {
-      setJustPosted(true);
-      window.history.replaceState(null, "", window.location.pathname);
-    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("new") === "1") setJustPosted(true);
+    if (params.get("edited") === "1") setJustEdited(true);
+    if (params.has("new") || params.has("edited")) window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
   return (
     <>
+      {justEdited && (
+        <p className="mt-4 border-l-4 border-gold bg-white p-3">
+          <strong className="text-ink">Changes saved.</strong> Anyone who asked to join was emailed if the time or place
+          changed.
+        </p>
+      )}
       {justPosted && shareable && (
         <div className="mt-4 border-l-4 border-gold bg-white p-4">
           <p>

@@ -19,3 +19,11 @@ export const QUICK_PLACES: { label: string; destination: string; category: RideC
   { label: "Philadelphia", destination: "Philadelphia, PA", category: "break" },
   { label: "New York City", destination: "New York City, NY", category: "break" },
 ];
+
+/** Common pickup spots on campus, as one-tap choices for "From". */
+export const PICKUP_SPOTS = [
+  "Slayter Union, Denison",
+  "Curtis Dining Hall, Denison",
+  "Huffman Dining Hall, Denison",
+  "Downtown Granville",
+];
