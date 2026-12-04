@@ -163,7 +163,7 @@ function Row({
     <li>
       <Link
         href={href ?? `/rides/${ride.id}`}
-        className="relative block overflow-hidden rounded-md bg-white py-3 pl-5 pr-3 shadow-[0_1px_3px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
+        className="relative block overflow-hidden rounded-lg bg-white py-3 pl-5 pr-3 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04] transition-shadow hover:shadow-[0_6px_16px_rgba(0,0,0,0.12)]"
       >
         <span aria-hidden className={`absolute inset-y-0 left-0 w-1.5 ${KIND_STYLES[ride.kind].bar}`} />
         <div className="flex items-start justify-between gap-2">

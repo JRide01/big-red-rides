@@ -10,7 +10,7 @@ import { Comments } from "@/components/ride/Comments";
 import { HostPanel } from "@/components/ride/HostPanel";
 import { JoinPanel } from "@/components/ride/JoinPanel";
 import { Notice, personName } from "@/components/ride/shared";
-import { KIND_STYLES, formatWhen, priceLine, seatsLine } from "@/components/feed/RideCard";
+import { KIND_PILL, KIND_STYLES, formatWhen, initials, priceLine, seatsLine } from "@/components/feed/RideCard";
 import { loadRide, type RideDetail } from "@/lib/ride-detail";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { CATEGORY_LABELS, KIND_LABELS } from "@/lib/types";
@@ -38,8 +38,8 @@ export default function RidePage() {
   return (
     <AppPage>
       <div className="px-5 pt-5">
-      <Link href="/" className="btn text-[14px] text-brand-dark">
-        ← Back to rides
+      <Link href="/" className="btn inline-flex items-center gap-1 text-[14px] text-brand-dark hover:text-brand">
+        <span aria-hidden>←</span> All rides
       </Link>
 
       {state === "loading" && <div className="mt-6 h-64 animate-pulse rounded-md bg-[#e4dfdb]" />}
@@ -102,28 +102,69 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
         </div>
       )}
       <header className="mt-4">
-        <div className="flex items-center gap-2 font-[family-name:var(--nf-display)] text-[13px] font-semibold uppercase tracking-[0.12em]">
-          <span className={style.label}>{KIND_LABELS[ride.kind]}</span>
-          <span className="text-line">/</span>
-          <span>{CATEGORY_LABELS[ride.category]}</span>
-          {badge && <span className="btn ml-auto bg-ink px-2 py-0.5 text-[12px] text-white">{badge}</span>}
+        <div className="flex items-center gap-2">
+          <span
+            className={`rounded-full px-2.5 py-0.5 font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.1em] ${KIND_PILL[ride.kind]}`}
+          >
+            {KIND_LABELS[ride.kind]}
+          </span>
+          <span className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.1em] text-[#777]">
+            {CATEGORY_LABELS[ride.category]}
+          </span>
+          {badge && (
+            <span className="ml-auto rounded-full bg-ink px-2.5 py-0.5 font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.1em] text-white">
+              {badge}
+            </span>
+          )}
         </div>
-        <h1 className="display mt-2 text-[40px] text-brand">{ride.destination}</h1>
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <p className="font-serif italic">from {ride.origin}</p>
-          {shareable && <ShareButton path={`/rides/${ride.id}`} title="Big Red Rides" text={shareText} />}
-        </div>
+        <h1 className="display mt-2.5 text-[40px] leading-[0.95] text-ink md:text-[52px]">{ride.destination}</h1>
       </header>
 
-      <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-md bg-line shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
-        <Fact label="Leaving" value={formatWhen(ride.depart_at, ride.flexible_mins)} wide />
-        <Fact label={ride.kind === "request" ? "Needs" : "Seats"} value={seatsLine(ride)} />
-        <Fact label="Cost" value={price ?? (ride.kind === "request" ? "Open to offers" : "—")} />
-        <Fact label={ride.kind === "request" ? "Posted by" : "Host"} value={isHost ? "You" : personName(ride.host)} wide />
-      </dl>
+      <section className="mt-5 overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08),0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04]">
+        {/* Route: pickup → destination */}
+        <div className="flex gap-3 px-5 pt-4">
+          <div aria-hidden className="flex flex-col items-center pt-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border-2 border-ink" />
+            <span className="my-1 w-0.5 flex-1 bg-[repeating-linear-gradient(to_bottom,#bbb_0_4px,transparent_4px_8px)]" />
+            <span className={`h-2.5 w-2.5 rounded-full ${style.bar}`} />
+          </div>
+          <div className="min-w-0 flex-1 space-y-3 pb-1">
+            <div>
+              <p className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em] text-[#777]">Pickup</p>
+              <p className="font-semibold text-ink">{ride.origin}</p>
+            </div>
+            <div>
+              <p className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em] text-[#777]">Going to</p>
+              <p className="font-semibold text-ink">{ride.destination}</p>
+            </div>
+          </div>
+        </div>
+        <dl className="mt-4 grid grid-cols-2 border-t border-line/70">
+          <Fact label="Leaving" value={formatWhen(ride.depart_at, ride.flexible_mins)} wide />
+          <Fact label={ride.kind === "request" ? "Needs" : "Seats"} value={seatsLine(ride)} />
+          <Fact label="Cost" value={price ?? (ride.kind === "request" ? "Open to offers" : "Price in chat")} />
+        </dl>
+        <div className="flex items-center gap-3 border-t border-line/70 bg-[#fcfbfa] px-5 py-3">
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-[13px] font-bold text-white">
+            {initials(ride.host?.full_name)}
+          </span>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em] text-[#777]">
+              {ride.kind === "request" ? "Posted by" : "Host"}
+            </p>
+            <p className="truncate font-semibold text-ink">{isHost ? "You" : personName(ride.host)}</p>
+          </div>
+          {shareable && <ShareButton path={`/rides/${ride.id}`} title="Big Red Rides" text={shareText} />}
+        </div>
+      </section>
 
       {ride.notes && (
-        <p className="mt-4 whitespace-pre-line border-l-4 border-line bg-white p-3 text-[15px] text-ink">{ride.notes}</p>
+        <div className="mt-4 rounded-lg bg-white px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04]">
+          <p className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em] text-[#777]">
+            Notes
+          </p>
+          <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed text-ink">{ride.notes}</p>
+        </div>
       )}
 
       {!isSupabaseConfigured && (
@@ -154,8 +195,8 @@ function RideView({ detail, onChange }: { detail: RideDetail; onChange: () => vo
 
 function Fact({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
   return (
-    <div className={`bg-white px-4 py-3 ${wide ? "col-span-2" : ""}`}>
-      <dt className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em]">
+    <div className={`px-5 py-3 [&:not(:last-child)]:border-r [&:not(:last-child)]:border-line/70 ${wide ? "col-span-2 !border-r-0 border-b border-line/70" : ""}`}>
+      <dt className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.12em] text-[#777]">
         {label}
       </dt>
       <dd className="mt-0.5 font-semibold text-ink">{value}</dd>

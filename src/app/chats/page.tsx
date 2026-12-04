@@ -46,7 +46,7 @@ export default function ChatsPage() {
           <li key={ride.id}>
             <Link
               href={`/rides/${ride.id}/chat`}
-              className="block rounded-md bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.12)] hover:shadow-[0_2px_8px_rgba(0,0,0,0.18)]"
+              className="block rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04] transition-shadow hover:shadow-[0_6px_16px_rgba(0,0,0,0.12)]"
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="display truncate text-[22px] text-ink">{ride.destination}</span>

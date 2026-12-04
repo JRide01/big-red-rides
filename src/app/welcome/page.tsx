@@ -135,7 +135,7 @@ export default function WelcomePage() {
             ["✉", "A group chat for every ride", "Sort out pickup spots and timing in one place."],
             ["!", "Report anything, anytime", "Every ride has a report button that goes straight to us."],
           ].map(([icon, title, sub]) => (
-            <li key={title} className="flex items-start gap-3 rounded-md bg-white p-3 shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+            <li key={title} className="flex items-start gap-3 rounded-lg bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]">
               <span className="display flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-[18px] text-white">
                 {icon}
               </span>

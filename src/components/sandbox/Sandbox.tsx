@@ -357,7 +357,7 @@ export function Sandbox({
                 <button
                   type="button"
                   onClick={() => go({ name: "chat", id: r.id })}
-                  className="block w-full rounded-md bg-white p-3 text-left shadow-[0_1px_3px_rgba(0,0,0,0.12)]"
+                  className="block w-full rounded-lg bg-white p-3 text-left shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]"
                 >
                   <p className="display truncate text-[20px] text-ink">{r.destination}</p>
                   <p className="truncate text-[14px]">{last ? `${last.mine ? "You" : last.from}: ${last.text}` : "No messages yet"}</p>
@@ -511,7 +511,7 @@ function RideDetail({
             <h2 className="display text-[22px] text-ink">{isRequestPost ? "Driver offers" : "Requests"}</h2>
             {requests.length === 0 && <p className="font-serif italic">Waiting for requests… (one usually shows up in a few seconds)</p>}
             {requests.map((q) => (
-              <div key={q.id} className="rounded-md bg-white p-3 shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+              <div key={q.id} className="rounded-lg bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]">
                 <p>
                   <strong className="text-ink">
                     {q.name} {short(q.year)}
@@ -655,7 +655,7 @@ const WHEN = [
   { label: "Tomorrow, 8 AM", days: 1, hour: 8 },
   { label: "Friday, 4 PM", days: ((5 - new Date().getDay() + 7) % 7) || 7, hour: 16 },
   { label: "Next week, 6 AM", days: 7, hour: 6 },
-  { label: "Thanksgiving break", days: 16, hour: 10 },
+  { label: "Winter break", days: 16, hour: 10 },
 ];
 
 function PostForm({ onPost }: { onPost: (r: Ride) => void }) {

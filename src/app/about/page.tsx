@@ -114,7 +114,7 @@ export default function AboutPage() {
           <Way color="text-brand" rule="border-t-brand" label="Offer a ride" example="Ohio State · Fri 4 PM · 3 seats · $8 each">
             Driving somewhere? Post your empty seats and, if you like, a price per seat to cover gas.
           </Way>
-          <Way color="text-[#8a6400]" rule="border-t-gold" label="Request a ride" example="Boston · Thanksgiving break · 1 seat">
+          <Way color="text-[#8a6400]" rule="border-t-gold" label="Request a ride" example="Boston · Winter break · 1 seat">
             Need to get somewhere? Post where and when you&apos;re going, and drivers heading that way can offer to take
             you.
           </Way>
@@ -190,7 +190,7 @@ export default function AboutPage() {
         <SectionTitle eyebrow="Roadmap">From prototype to the App Store.</SectionTitle>
         <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-0">
           <Stage when="Now" title="Web app" items={["Live at bigredrides.app", "Installs on any phone", "Posting, joining, chat and email updates"]} />
-          <Stage when="Next" title="Campus launch" items={["Sign in with Denison SSO and Duo", "Push notifications", "Pilot before Thanksgiving and winter break"]} />
+          <Stage when="Next" title="Campus launch" items={["Sign in with Denison SSO and Duo", "Push notifications", "Grow during winter break travel"]} />
           <Stage when="Later" title="Native apps" items={["iPhone and Android apps from the same code", "Ride reminders the night before", "Venmo handles for easy payback"]} last />
         </ol>
       </section>

@@ -152,7 +152,7 @@ export default function AdminPage() {
 
 function ReportCard({ report: r, children }: { report: Report; children: React.ReactNode }) {
   return (
-    <li className="rounded-md bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+    <li className="rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]">
       <div className="flex items-baseline justify-between gap-2">
         <strong className="text-ink">{reasonLabel(r.reason)}</strong>
         <span className="shrink-0 text-[13px]">{timeAgo(r.created_at)}</span>

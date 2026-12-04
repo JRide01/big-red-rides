@@ -47,7 +47,7 @@ export function HostPanel({ detail, onChange }: { detail: RideDetail; onChange: 
         ) : (
           <ul className="mt-2 space-y-2">
             {pending.map((m) => (
-              <li key={m.id} className="rounded-md bg-white p-3 shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+              <li key={m.id} className="rounded-lg bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]">
                 <div className="flex items-baseline justify-between gap-2">
                   <strong className="text-ink">{personName(m.user)}</strong>
                   <span className="text-[13px]">{timeAgo(m.created_at)}</span>

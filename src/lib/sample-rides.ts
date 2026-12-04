@@ -46,7 +46,7 @@ const EXTRA: Ride[] = [
     seats: 3,
     seats_filled: 1,
     price_per_seat: 20,
-    notes: "Driving home for Thanksgiving. Room for one big suitcase each.",
+    notes: "Driving home for winter break. Room for one big suitcase each.",
     host: { full_name: "Ben W.", class_year: 2026 },
   },
   {

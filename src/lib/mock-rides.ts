@@ -59,7 +59,7 @@ export const MOCK_RIDES: Ride[] = [
     flexible_mins: 240,
     seats: 1,
     seats_filled: 0,
-    notes: "Thanksgiving break. Happy to split gas and drive a shift.",
+    notes: "Winter break. Happy to split gas and drive a shift.",
     host: { full_name: "Sam K.", class_year: 2028 },
   },
   {

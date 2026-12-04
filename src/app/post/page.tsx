@@ -149,10 +149,9 @@ export default function PostRidePage() {
     if (!departAt) return "Pick a date and time.";
     if (new Date(departAt).getTime() < Date.now()) return "That time has already passed.";
     if (seats < minSeats || seats > limits.max) return `${limits.label} must be between ${minSeats} and ${limits.max}.`;
-    if (kind !== "request") {
-      if (price === "") return kind === "offer" ? "Set a price per seat. Enter 0 if it's free." : "Enter the estimated total fare.";
-      if (!Number.isFinite(total) || total < 0 || total > 9999) return "Enter a valid dollar amount.";
-      if (kind === "split" && total === 0) return "Enter the estimated total fare, for example 60.";
+    // Price is optional: people can sort it out in the group chat.
+    if (kind !== "request" && price !== "") {
+      if (!Number.isFinite(total) || total < 0 || total > 9999) return "Enter a valid dollar amount, or leave it blank.";
     }
     if (notes.length > 1000) return "Notes are too long (1000 characters max).";
     return null;
@@ -171,8 +170,8 @@ export default function PostRidePage() {
       depart_at: new Date(departAt).toISOString(),
       flexible_mins: flex,
       seats,
-      price_per_seat: kind === "offer" ? Math.round(total * 100) / 100 : null,
-      est_total_cost: kind === "split" ? Math.round(total * 100) / 100 : null,
+      price_per_seat: kind === "offer" && price !== "" ? Math.round(total * 100) / 100 : null,
+      est_total_cost: kind === "split" && price !== "" && total > 0 ? Math.round(total * 100) / 100 : null,
       notes: notes.trim() || null,
     };
 
@@ -228,30 +227,32 @@ export default function PostRidePage() {
     }
   }
 
-  const chip = "rounded-[3px] border border-line bg-white px-2.5 py-1 text-[14px] text-ink hover:border-brand";
+  const chip =
+    "rounded-full border border-[#d8d1cb] bg-paper px-3 py-1 text-[13px] text-ink transition-colors hover:border-ink";
+  const choice = (on: boolean) =>
+    `btn border transition-colors ${on ? "border-brand bg-brand text-white shadow-[0_2px_6px_rgba(200,16,46,0.25)]" : "border-[#d8d1cb] bg-paper text-ink hover:border-ink"}`;
 
   return (
     <AppPage>
-      <div className="px-5 pt-5">
+      <div className="px-4 pt-5 md:px-5">
         {editing && (
-          <Link href={`/rides/${editing.id}`} className="btn text-[14px] text-brand-dark">
-            ← Back to ride
+          <Link href={`/rides/${editing.id}`} className="btn inline-flex items-center gap-1 text-[14px] text-brand-dark hover:text-brand">
+            <span aria-hidden>←</span> Back to ride
           </Link>
         )}
-        <h1 className="display text-[44px] text-brand">{editing ? "Edit ride" : "Post a ride"}</h1>
+        <h1 className="display text-[44px] text-brand md:text-[52px]">{editing ? "Edit ride" : "Post a ride"}</h1>
         <p className="mt-1 font-serif italic">
           {editing
             ? "If you change the time or place, everyone who asked to join gets an email."
-            : "Other Denison students will see this in the feed."}
+            : "Takes about 30 seconds. Other Denison students will see it in the feed."}
         </p>
 
-        {loadingEdit && <div className="mt-6 h-64 animate-pulse rounded-md bg-[#e4dfdb]" />}
+        {loadingEdit && <div className="mt-6 h-64 animate-pulse rounded-lg bg-[#e4dfdb]" />}
 
-        <form onSubmit={submit} className={`mt-6 space-y-6 ${loadingEdit ? "hidden" : ""}`} noValidate>
-          {/* Post type */}
-          <fieldset>
-            <legend className={labelClass}>I want to…</legend>
-            <div className="mt-1.5 grid grid-cols-3 gap-2">
+        <form onSubmit={submit} className={`mt-5 space-y-3 ${loadingEdit ? "hidden" : ""}`} noValidate>
+          {/* 1. What */}
+          <FormSection step={1} title="What are you posting?">
+            <div className="grid grid-cols-3 gap-2">
               {KINDS.map((k) => (
                 <button
                   key={k.value}
@@ -259,22 +260,16 @@ export default function PostRidePage() {
                   aria-pressed={kind === k.value}
                   onClick={() => chooseKind(k.value)}
                   disabled={!!editing && kind !== k.value}
-                  className={`btn border py-3 text-[16px] disabled:opacity-40 ${
-                    kind === k.value ? "border-brand bg-brand text-white" : "border-[#bbb] bg-white text-ink"
-                  }`}
+                  className={`${choice(kind === k.value)} py-3 text-[15px] disabled:opacity-40`}
                 >
                   {k.label}
                 </button>
               ))}
             </div>
-            <p className="mt-2 font-serif text-[15px] italic">
+            <p className="mt-2 text-[14px] text-[#666]">
               {editing ? "The post type can't be changed. Cancel and repost if you need to." : KINDS.find((k) => k.value === kind)!.hint}
             </p>
-          </fieldset>
-
-          {/* Trip type */}
-          <fieldset>
-            <legend className={labelClass}>Trip type</legend>
+            <p className={`${labelClass} mt-4`}>Trip type</p>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               {(Object.entries(CATEGORY_LABELS) as [RideCategory, string][]).map(([value, label]) => (
                 <button
@@ -282,195 +277,219 @@ export default function PostRidePage() {
                   type="button"
                   aria-pressed={category === value}
                   onClick={() => setCategory(value)}
-                  className={`btn border py-2.5 text-[15px] ${
-                    category === value ? "border-brand bg-brand text-white" : "border-[#bbb] bg-white text-ink"
-                  }`}
+                  className={`${choice(category === value)} py-2.5 text-[14px]`}
                 >
                   {label}
                 </button>
               ))}
             </div>
-          </fieldset>
+          </FormSection>
 
-          {/* Route */}
-          <div className="space-y-4">
-            <div>
-              <label className="block">
-                <span className={labelClass}>From (pickup spot)</span>
-                <input value={origin} onChange={(e) => setOrigin(e.target.value)} maxLength={120} className={inputClass} />
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {PICKUP_SPOTS.map((p) => (
-                  <button key={p} type="button" onClick={() => setOrigin(p)} className={chip}>
-                    {p.replace(", Denison", "")}
-                  </button>
-                ))}
-              </div>
+          {/* 2. Where */}
+          <FormSection step={2} title="Where?">
+            <label className="block">
+              <span className={labelClass}>Pickup spot</span>
+              <input value={origin} onChange={(e) => setOrigin(e.target.value)} maxLength={120} className={inputClass} />
+            </label>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {PICKUP_SPOTS.map((p) => (
+                <button key={p} type="button" onClick={() => setOrigin(p)} className={chip}>
+                  {p.replace(", Denison", "")}
+                </button>
+              ))}
             </div>
-            <div>
-              <label className="block">
-                <span className={labelClass}>To</span>
-                <input
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  placeholder="City, airport or address"
-                  maxLength={120}
-                  className={inputClass}
-                />
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {QUICK_PLACES.map((q) => (
-                  <button
-                    key={q.label}
-                    type="button"
-                    onClick={() => {
-                      setDestination(q.destination);
-                      setCategory((c) => c ?? q.category);
-                    }}
-                    className={chip}
-                  >
-                    {q.label}
-                  </button>
-                ))}
-              </div>
+            <label className="mt-4 block">
+              <span className={labelClass}>Going to</span>
+              <input
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder="City, airport or address"
+                maxLength={120}
+                className={inputClass}
+              />
+            </label>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {QUICK_PLACES.map((q) => (
+                <button
+                  key={q.label}
+                  type="button"
+                  onClick={() => {
+                    setDestination(q.destination);
+                    setCategory((c) => c ?? q.category);
+                  }}
+                  className={chip}
+                >
+                  {q.label}
+                </button>
+              ))}
             </div>
 
             {similar.length > 0 && (
-              <div className="rise rounded-md border border-gold bg-[#fff8e1] p-3">
-                <p className="text-[15px]">
+              <div className="rise mt-4 rounded-lg border border-gold/70 bg-[#fff8e1] p-3">
+                <p className="text-[14px]">
                   <b className="text-ink">Already going that way?</b> Join one of these instead of posting a new ride.
                 </p>
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-2 space-y-1.5">
                   {similar.map((r) => (
                     <li key={r.id}>
                       <Link
                         href={`/rides/${r.id}`}
-                        className="block rounded-[3px] bg-white px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.1)] hover:shadow-[0_1px_4px_rgba(0,0,0,0.2)]"
+                        className="flex items-center gap-3 rounded-md bg-white px-3 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_2px_8px_rgba(0,0,0,0.14)]"
                       >
-                        <span className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.1em] text-brand">
-                          {KIND_LABELS[r.kind]}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-semibold text-ink">{r.destination}</span>
+                          <span className="block text-[13px] text-[#666]">
+                            {KIND_LABELS[r.kind]} · {formatWhen(r.depart_at, r.flexible_mins)} · {seatsLine(r)}
+                          </span>
                         </span>
-                        <span className="block font-semibold text-ink">{r.destination}</span>
-                        <span className="block text-[14px]">
-                          {formatWhen(r.depart_at, r.flexible_mins)} · {seatsLine(r)}
-                        </span>
+                        <span aria-hidden className="text-brand">→</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-          </div>
+          </FormSection>
 
-          {/* When */}
-          <div className="space-y-4">
-            <label className="block">
-              <span className={labelClass}>Leaving</span>
-              <input
-                type="datetime-local"
-                value={departAt}
-                min={localInputValue(new Date())}
-                // The minute can differ between the server render and the phone.
-                suppressHydrationWarning
-                onChange={(e) => setDepartAt(e.target.value)}
-                className={inputClass}
+          {/* 3. When */}
+          <FormSection step={3} title="When?">
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+              <label className="block">
+                <span className={labelClass}>Leaving</span>
+                <input
+                  type="datetime-local"
+                  value={departAt}
+                  min={localInputValue(new Date())}
+                  // The minute can differ between the server render and the phone.
+                  suppressHydrationWarning
+                  onChange={(e) => setDepartAt(e.target.value)}
+                  className={inputClass}
+                />
+              </label>
+              <label className="block">
+                <span className={labelClass}>Flexible?</span>
+                <select value={flex} onChange={(e) => setFlex(Number(e.target.value))} className={inputClass}>
+                  {FLEX_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </FormSection>
+
+          {/* 4. Seats, cost, notes */}
+          <FormSection step={4} title="The details">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <span className={labelClass}>{limits.label}</span>
+                <div className="mt-1.5 flex items-center justify-between rounded-[3px] border border-[#bbb] bg-white">
+                  <button
+                    type="button"
+                    aria-label="Fewer"
+                    onClick={() => setSeats((s) => Math.max(minSeats, s - 1))}
+                    className="px-4 py-2.5 text-[22px] text-brand disabled:text-[#ccc]"
+                    disabled={seats <= minSeats}
+                  >
+                    −
+                  </button>
+                  <span className="display text-[26px] text-ink" aria-live="polite">
+                    {seats}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="More"
+                    onClick={() => setSeats((s) => Math.min(limits.max, s + 1))}
+                    className="px-4 py-2.5 text-[22px] text-brand disabled:text-[#ccc]"
+                    disabled={seats >= limits.max}
+                  >
+                    +
+                  </button>
+                </div>
+                {minSeats > 1 && <p className="mt-1 text-[13px]">{minSeats} already taken</p>}
+              </div>
+
+              {kind !== "request" && (
+                <label className="block">
+                  <span className={labelClass}>
+                    {kind === "offer" ? "Price / seat" : "Total fare"}{" "}
+                    <span className="font-normal normal-case tracking-normal text-[#999]">optional</span>
+                  </span>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-4 top-1/2 mt-[3px] -translate-y-1/2 text-ink">$</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="1"
+                      value={price}
+                      onChange={(e) => setPrice(e.target.value)}
+                      placeholder={kind === "offer" ? "0 = free" : "e.g. 60"}
+                      className={`${inputClass} pl-8`}
+                    />
+                  </div>
+                </label>
+              )}
+            </div>
+            {kind !== "request" && (
+              <p className="mt-2 text-[14px] text-[#666]">
+                {perPerson !== null ? (
+                  <>
+                    About <strong className="text-ink">${perPerson} each</strong> if all {seats} spot{seats > 1 ? "s" : ""} fill
+                    (you + {seats}).
+                  </>
+                ) : price === "" ? (
+                  "No price? That's fine. Work it out in the group chat."
+                ) : null}
+              </p>
+            )}
+
+            <label className="mt-4 block">
+              <span className={labelClass}>
+                Notes <span className="font-normal normal-case tracking-normal text-[#999]">optional</span>
+              </span>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                maxLength={1000}
+                placeholder={
+                  kind === "offer"
+                    ? "Luggage room, music, when you're coming back…"
+                    : kind === "split"
+                      ? "Flight time, how much luggage…"
+                      : "Flight time, how much luggage, happy to chip in for gas…"
+                }
+                className={`${inputClass} resize-none`}
               />
             </label>
-            <label className="block">
-              <span className={labelClass}>Flexible?</span>
-              <select value={flex} onChange={(e) => setFlex(Number(e.target.value))} className={inputClass}>
-                {FLEX_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+          </FormSection>
+
+          <div className="pt-2">
+            <PrimaryButton busy={busy} busyText={editing ? "Saving…" : "Posting…"}>
+              {editing ? "Save changes →" : "Post it →"}
+            </PrimaryButton>
           </div>
-
-          {/* Seats + money */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <span className={labelClass}>{limits.label}</span>
-              <div className="mt-1.5 flex items-center justify-between rounded-[3px] border border-[#bbb] bg-white">
-                <button
-                  type="button"
-                  aria-label="Fewer"
-                  onClick={() => setSeats((s) => Math.max(minSeats, s - 1))}
-                  className="px-4 py-2.5 text-[22px] text-brand disabled:text-[#ccc]"
-                  disabled={seats <= minSeats}
-                >
-                  −
-                </button>
-                <span className="display text-[26px] text-ink" aria-live="polite">
-                  {seats}
-                </span>
-                <button
-                  type="button"
-                  aria-label="More"
-                  onClick={() => setSeats((s) => Math.min(limits.max, s + 1))}
-                  className="px-4 py-2.5 text-[22px] text-brand disabled:text-[#ccc]"
-                  disabled={seats >= limits.max}
-                >
-                  +
-                </button>
-              </div>
-              {minSeats > 1 && <p className="mt-1 text-[13px]">{minSeats} already taken</p>}
-            </div>
-
-            {kind !== "request" && (
-              <label className="block">
-                <span className={labelClass}>{kind === "offer" ? "Price per seat" : "Total fare (est.)"}</span>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-4 top-1/2 mt-[3px] -translate-y-1/2 text-ink">$</span>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    step="1"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    placeholder={kind === "offer" ? "0 = free" : "60"}
-                    className={`${inputClass} pl-8`}
-                  />
-                </div>
-              </label>
-            )}
-          </div>
-          {perPerson !== null && (
-            <p className="-mt-3 font-serif text-[15px] italic">
-              About <strong className="not-italic text-ink">${perPerson} each</strong> if all {seats} spot{seats > 1 ? "s" : ""}{" "}
-              fill (you + {seats}).
-            </p>
-          )}
-
-          <label className="block">
-            <span className={labelClass}>Notes (optional)</span>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              maxLength={1000}
-              placeholder={
-                kind === "offer"
-                  ? "Luggage room, music, when you're coming back…"
-                  : kind === "split"
-                    ? "Flight time, how much luggage…"
-                    : "Flight time, how much luggage, happy to chip in for gas…"
-              }
-              className={`${inputClass} resize-none`}
-            />
-          </label>
-
-          <PrimaryButton busy={busy} busyText={editing ? "Saving…" : "Posting…"}>
-            {editing ? "Save changes →" : "Post it →"}
-          </PrimaryButton>
 
           <div aria-live="polite" className="min-h-6 text-[15px]">
-            {error && <p className="border-l-4 border-brand bg-white p-3 text-brand-dark">{error}</p>}
+            {error && <p className="rounded-md border-l-4 border-brand bg-white p-3 text-brand-dark">{error}</p>}
           </div>
         </form>
       </div>
     </AppPage>
+  );
+}
+
+/** One numbered white card on the Post form. */
+function FormSection({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-lg bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-1 ring-black/[0.04] md:p-5">
+      <h2 className="mb-3 flex items-center gap-2.5">
+        <span className="display flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[13px] text-white">{step}</span>
+        <span className="display text-[20px] text-ink">{title}</span>
+      </h2>
+      {children}
+    </section>
   );
 }
