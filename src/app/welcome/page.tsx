@@ -131,7 +131,7 @@ export default function WelcomePage() {
       art: (
         <ul className="space-y-2.5 text-left">
           {[
-            ["@", "Verified @denison.edu emails", "Every account confirms a Denison address."],
+            ["@", "@denison.edu emails only", "Only Denison addresses can make an account."],
             ["✉", "A group chat for every ride", "Sort out pickup spots and timing in one place."],
             ["!", "Report anything, anytime", "Every ride has a report button that goes straight to us."],
           ].map(([icon, title, sub]) => (

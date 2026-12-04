@@ -142,7 +142,10 @@ export default function LoginPage() {
         });
         if (error) throw error;
         if (data.session && data.user) {
-          await goAfterSignIn(data.user.id);
+          // Signed straight in: land on the feed with a short welcome.
+          const dest = nextPath();
+          router.replace(dest === "/" ? "/?welcome=1" : dest);
+          router.refresh();
         } else {
           // Supabase's "Confirm email" setting is on: show the "Check your email" screen.
           setSentTo(clean);

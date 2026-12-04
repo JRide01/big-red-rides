@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAttention } from "@/lib/attention";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Wordmark } from "./Wordmark";
 
 /** Simple line icons (24×24, currentColor) so the nav needs no icon library. */
@@ -42,9 +44,30 @@ const TABS = [
   { href: "/profile", label: "Profile", icon: icons.profile, match: (p: string) => p.startsWith("/profile") },
 ];
 
+/** Small red count on a tab (e.g. join requests waiting on My Rides). */
+function Badge({ count, className = "" }: { count: number; className?: string }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-label={`${count} waiting`}
+      className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold leading-none text-white ${className}`}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+/** Join requests waiting on rides you host, shown on the My Rides tab. */
+function usePendingCount() {
+  const path = usePathname();
+  const { pending } = useAttention(path);
+  return isSupabaseConfigured ? pending : 0;
+}
+
 /** App-style tab bar fixed to the bottom of the screen on every main page. */
 export function BottomNav() {
   const path = usePathname();
+  const pending = usePendingCount();
 
   return (
     <nav
@@ -62,7 +85,10 @@ export function BottomNav() {
                   tab.match(path) ? "text-brand" : "text-[#777] hover:text-ink"
                 }`}
               >
-                <Icon d={tab.icon} />
+                <span className="relative">
+                  <Icon d={tab.icon} />
+                  {tab.href === "/my-rides" && <Badge count={pending} className="absolute -right-2.5 -top-1.5" />}
+                </span>
                 <span className="font-[family-name:var(--nf-display)] text-[12px] font-semibold uppercase tracking-[0.08em]">
                   {tab.label}
                 </span>
@@ -91,6 +117,7 @@ export function BottomNav() {
 /** Laptop/desktop header: logo, the same tabs as text links, and a Post button. Hidden on phones. */
 export function TopNav() {
   const path = usePathname();
+  const pending = usePendingCount();
   return (
     <header className="sticky top-0 z-30 hidden h-16 border-b border-line bg-white/95 backdrop-blur md:block">
       <nav aria-label="Main" className="mx-auto flex h-full max-w-6xl items-center gap-8 px-8">
@@ -109,6 +136,7 @@ export function TopNav() {
               >
                 <Icon d={tab.icon} />
                 {tab.label}
+                {tab.href === "/my-rides" && <Badge count={pending} />}
               </Link>
             </li>
           ))}
